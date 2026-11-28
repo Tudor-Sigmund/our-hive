@@ -73,7 +73,8 @@ label.f{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
 .clock span{font-size:13px;opacity:.92}
 .lift{margin-top:-48px;position:relative}
 .count{display:flex;gap:16px;align-items:center}
-.count .big{font-family:Fredoka,sans-serif;font-size:56px;font-weight:600;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.count>div:last-child{flex:1}
+.count .big{flex:none;white-space:nowrap;font-family:Fredoka,sans-serif;font-size:56px;font-weight:600;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
 .nudges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .nudge{background:var(--card2);border:1.5px solid var(--line);border-radius:16px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;font-size:13px;min-height:72px}
 .nudge i{font-style:normal;font-size:26px;line-height:1.1}
@@ -428,7 +429,7 @@ function viewToday() {
   const posts = (S.t.posts || []).filter(p => dk(p.created_at, myTz()) === tk).sort(byNew);
   const q = qday(), myA = S.t.answers.find(a => a.qday === q && mine(a)), pA = S.t.answers.find(a => a.qday === q && !mine(a));
   return heroHtml() + `<div class="wrap lift">${welcomeCard()}
-  <section class="card">${v ? `<div class="count"><div class="big">${days}</div><div><h3>${days === 0 ? 'Today\'s the day!' : plural(days, 'day', 'days') + ' until we\'re together'}</h3><div class="muted small">${esc(v.title || 'Next visit')} · ${prettyDay(v.day)}</div></div></div>`
+  <section class="card">${v ? `<div class="count"><div class="big" style="font-size:${String(days).length > 3 ? 36 : String(days).length > 2 ? 46 : 56}px">${days}</div><div><h3>${days === 0 ? 'Today\'s the day!' : plural(days, 'day', 'days') + ' until we\'re together'}</h3><div class="muted small">${esc(v.title || 'Next visit')} · ${prettyDay(v.day)}</div></div></div>`
     : `<div class="row between"><div><h3>When's the next visit?</h3><div class="muted small">Add it and we'll count down together</div></div><button class="btn sm" data-act="add-visit">Set date</button></div>`}</section>
   <section class="card"><div class="row between"><h3>Send some love</h3><span class="muted tiny">to ${esc(petOf(pw))}</span></div><div class="nudges" style="margin-top:12px">${Object.entries(NUDGES).map(([k, n]) => `<button class="nudge" data-act="nudge" data-k="${k}"><i>${n[0]}</i>${n[1]}</button>`).join('')}</div></section>
   <section class="card"><h3>How are we feeling?</h3><div class="moods" style="margin-top:12px">
@@ -665,7 +666,7 @@ function renderLogin(msg) {
   $('#lf').addEventListener('submit', async e => {
     e.preventDefault(); const f = e.target, b = f.querySelector('button'); b.disabled = true;
     try { await store.signIn(f.email.value.trim(), f.pw.value); location.reload(); }
-    catch (err) { b.disabled = false; $('#lerr').textContent = /invalid/i.test(err.message) ? 'That email or password doesn\'t look right.' : err.message; }
+    catch (err) { b.disabled = false; $('#lerr').textContent = /invalid login/i.test(err.message) ? 'That email or password doesn\'t look right.' : err.message; }
   });
 }
 async function renderWho() {
