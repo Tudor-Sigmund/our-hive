@@ -85,10 +85,14 @@ In Supabase go to **Authentication → Users → Add user → Create new user**,
 **Sending it to her:** send her the link plus her email and temporary password. For example:
 
 > I made us something 💙💚 Open this on your iPhone in **Safari**: https://YOUR-GITHUB-USERNAME.github.io/our-hive/
-> Sign in with *her email* / *temporary password*, then tap Share → **Add to Home Screen**.
+> Your login: *her email* / *temporary password*
 
-When she signs in she's set up as Cutie Pa automatically, your welcome note opens, and she stays signed in
-from then on. She can pick her own password with **Change password** at the bottom of the Today screen.
+The app guides her from there. On a phone it first shows step-by-step instructions for adding it to the Home Screen
+(the iPhone steps match iOS 26, where Share is inside the ••• menu). Then she opens it from the new icon and signs in
+*there*, because on iPhone the Home Screen app keeps its own sign-in, separate from Safari's.
+She's set up as Cutie Pa automatically, your welcome note opens, and the app asks her to turn on notifications
+and set her location. She stays signed in from then on, and can pick her own password with **Change password**
+at the bottom of the Today screen.
 
 ## How private is it?
 
