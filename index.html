@@ -189,8 +189,8 @@ const CONFIG = {
   appName: 'Our Hive',
   // Public key for phone notifications (pairs with the private key inside the "notify" function)
   vapidPublicKey: 'BI6Z2ReKCOgaOhhxbvJAu1rg5MD5ZiGKk9R955MFOU1mRKc7n4mVrAmuBalfu657mHd1wuDVXwACcMRzgAjbJLQ',
-  // The daily question changes at midnight in this time zone (Ontario = 6am in Zurich)
-  questionTz: 'America/Toronto',
+  // The daily question changes once it's midnight for BOTH of you (i.e. midnight for whoever is furthest behind),
+  // based on where you each last said you are.
   people: {
     him: { name: 'Tootie',   pet: ['Tootie'],                          city: 'Zurich',  tz: 'Europe/Zurich' },
     her: { name: 'Cutie Pa', pet: ['honey', 'cutie pa', 'busy bee'],   city: 'Sudbury', tz: 'America/Toronto' }
@@ -268,7 +268,10 @@ const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return 
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 const todayKey = () => dk(Date.now(), myTz());
 const petOf = who => { const p = P(who).pet; return p[(dayNum(todayKey())) % p.length]; };
-const qday = () => dk(Date.now(), CONFIG.questionTz);
+const qTz = who => placeOf(who)?.tz || P(who).tz;
+const stamp = tz => new Intl.DateTimeFormat('sv-SE', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
+const behindWho = () => stamp(qTz('him')) <= stamp(qTz('her')) ? 'him' : 'her';
+const qday = () => dk(Date.now(), qTz(behindWho()));
 const questionFor = k => QUESTIONS[((dayNum(k) - dayNum('2026-01-01')) % QUESTIONS.length + QUESTIONS.length) % QUESTIONS.length];
 
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2400); }
@@ -309,7 +312,7 @@ function art(h1, h2, shape) {
 function seed() {
   const H = 'u-him', G = 'u-her', now = Date.now(), hr = 36e5;
   const iso = ms => new Date(ms).toISOString();
-  const tk = dk(now, 'Europe/Zurich'), yk = keyOf(dayNum(tk) - 1), qk = dk(now, CONFIG.questionTz), qy = keyOf(dayNum(qk) - 1);
+  const tk = dk(now, 'Europe/Zurich'), yk = keyOf(dayNum(tk) - 1), qk = dk(now, 'America/Toronto'), qy = keyOf(dayNum(qk) - 1);
   return { as: H, t: {
     profiles: [{id:H, who:'him', created_at: iso(now-90*864e5)}, {id:G, who:'her', created_at: iso(now-90*864e5)}],
     posts: [
@@ -533,7 +536,7 @@ function viewAsk() {
   const k = qday(), { myA, pA, html } = answersBlock(k);
   const cm = S.t.comments.filter(c => c.qday === k).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
   const past = [...new Set(S.t.answers.map(a => a.qday))].filter(d => d < k).sort().reverse().slice(0, 30);
-  return `<div class="wrap" style="padding-top:calc(16px + env(safe-area-inset-top))"><h1>Daily question</h1><p class="muted small" style="margin:4px 0 0">A new one every day at midnight ${esc(P('her').city)} time. Answers stay sealed until you've both answered.</p>
+  return `<div class="wrap" style="padding-top:calc(16px + env(safe-area-inset-top))"><h1>Daily question</h1><p class="muted small" style="margin:4px 0 0">A new one every day once it's past midnight for both of you${qTz('him') === qTz('her') ? '' : ` (right now that's midnight in ${esc(cityOf(behindWho()))})`}. Answers stay sealed until you've both answered.</p>
   <section class="card"><p class="q">${esc(questionFor(k))}</p>
   ${myA ? '' : `<form data-form="answer"><textarea name="body" required placeholder="Your answer…" maxlength="2000"></textarea><button class="btn" style="width:100%;margin-top:10px">Lock in my answer</button></form>`}
   ${html}
