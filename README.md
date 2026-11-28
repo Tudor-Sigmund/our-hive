@@ -15,7 +15,10 @@ Setup takes about 30 minutes, all on free accounts. You don't need to write any 
 |---|---|
 | `index.html` | The whole app |
 | `schema.sql` | Sets up the database (you paste it in once) |
-| `manifest.webmanifest`, `sw.js`, `icon*.png`, `icon.svg` | Make it installable with a nice icon |
+| `manifest.webmanifest`, `sw.js`, `icon*.png`, `icon.svg` | Make it installable with a nice icon, and show phone notifications |
+
+Two more setup files, `update-2.sql` and `notify-function.ts`, are kept **off GitHub** on purpose because they contain the private notification keys.
+They're only pasted into Supabase (see Update 2 below).
 
 ---
 
@@ -99,6 +102,37 @@ from then on. She can pick her own password with **Change password** at the bott
 
 ---
 
+## Update 2: phone notifications + "where we are"
+
+**What's new**
+- 🔔 **Phone notifications** for hugs and kisses, new posts, question answers and replies, letters, new dates or visits, mood check-ins and location changes (not for logged calls).
+- 📍 **Where we are:** tap your own clock on the Today screen to set your city. You can type it or use *Use my current location* (only the city is shared, never your exact spot).
+  Clocks follow you when you travel, posts remember the local time they were taken, you'll see how many km apart you are,
+  and the monthly recap lists where you both were. If your phone switches time zones, the app asks whether you're travelling.
+
+**Setup (about 10 minutes)**
+
+1. **Update the site:** on GitHub, *Add file → Upload files*, drag in the new **`index.html`** and **`sw.js`** → *Commit changes*.
+2. **Update the database:** Supabase → **SQL Editor** → New query → paste all of **`update-2.sql`** → **Run**.
+3. **Add the notification sender:** Supabase → **Edge Functions** → **Deploy a new function** → **Via Editor**.
+   - Name it exactly **`notify`**
+   - Delete the example code, paste in all of **`notify-function.ts`**, and click **Deploy function**.
+4. **Let the database call it:** open the `notify` function → its **Details** / settings → turn **off** *Enforce JWT verification* (sometimes labelled *Verify JWT*) → **Save**.
+   (The function checks its own secret password instead, so it stays protected.)
+5. **Turn notifications on, on each phone:**
+   - **Android:** open Our Hive → tap **Turn on** on the green card → **Allow**.
+   - **iPhone:** she must open Our Hive **from the Home Screen icon** (not Safari) → **Turn on** → **Allow**.
+   A "Notifications are on 💙💚" message confirms it worked.
+6. **Test it:** send her a hug and her phone should buzz (and the other way round).
+
+⚠️ `update-2.sql` and `notify-function.ts` contain your private notification keys. **Don't upload them to GitHub.** Only `index.html` and `sw.js` go there.
+
+**If notifications don't arrive:** in Supabase open **Edge Functions → notify → Logs**.
+- *401* means the JWT setting in step 4 is still on.
+- No entries at all means step 2 didn't run fully, or the other phone never tapped "Turn on".
+
+---
+
 ## Changing things
 
 Everything personal is in `CONFIG` at the top of the script in `index.html`:
@@ -112,9 +146,6 @@ To update the live app, edit the file and upload it to the GitHub repo again (Ad
 
 ## Good to know
 
-- **Notifications:** this first version updates live while the app is open, and greets you with any
-  hugs and kisses you missed when you open it. Phone notifications (a buzz when she sends a hug)
-  need one more server piece; that's the natural next step.
 - **Free limits:** Supabase's free plan includes 1 GB of photo storage. Photos are shrunk before
   upload (to about 200–400 KB each), so that's a few thousand photos. Free projects pause after
   a week with no activity, which daily use prevents.
