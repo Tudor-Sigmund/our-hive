@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Our Hive</title>
+<meta name="theme-color" content="#2b8fa8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Our Hive">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, playful, a little private — a shared jar of notes between two people.
+   IDEA: a honeycomb "hive" where each day is a cell you both fill; blue is him, green is her.
+   PICTURE: the home screen's sky band with two clocks and the countdown; photos are the rest.
+   COLOUR and TYPE: blue #2f7de1 (Tootie) + green #2aa86a (Cutie Pa), blended teal ground, honey #f2b134 accent; Fredoka titles, Nunito body.
+   LAYOUT: phone-first single column, max 560px, sticky bottom tab bar, sheets slide up. */
+:root{color-scheme:light dark;
+  --blue:#2f7de1;--green:#2aa86a;--honey:#f2b134;--honey-ink:#7a5200;
+  --bg:light-dark(#eef7f4,#0c1a1e);--card:light-dark(#ffffff,#14272d);--card2:light-dark(#f4faf8,#1a3138);
+  --ink:light-dark(#11302b,#e4f2ee);--muted:light-dark(#587670,#8fa9a4);--line:light-dark(#d6e8e3,#24414a);
+  --blue-soft:light-dark(#e3eefc,#16304d);--green-soft:light-dark(#dff4e8,#143a29);--honey-soft:light-dark(#fdf1d6,#3a2f12);
+  --grad:linear-gradient(135deg,#2f7de1 0%,#2b97a8 50%,#2aa86a 100%);
+  --r:20px;--shadow:0 6px 20px light-dark(rgba(20,60,55,.10),rgba(0,0,0,.35))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:30px}h2{font-size:22px}h3{font-size:18px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--honey);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
+.muted{color:var(--muted)}.small{font-size:14px}.tiny{font-size:13px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;margin:14px 0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+.btn{min-height:44px;padding:10px 18px;border-radius:999px;font-weight:800;background:var(--grad);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.ghost{background:var(--card2);color:var(--ink);border:1.5px solid var(--line)}
+.btn.honey{background:var(--honey);color:#3d2900}
+.btn.sm{min-height:36px;padding:6px 14px;font-size:14px}
+.btn:disabled{opacity:.5}
+.chip{flex:none;min-height:36px;padding:6px 14px;border-radius:999px;background:var(--card2);border:1.5px solid var(--line);font-weight:700;font-size:14px;white-space:nowrap}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+input[type=text],input[type=email],input[type=password],input[type=date],input[type=time],input[type=number],textarea,select{width:100%;font-size:16px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card2)}
+textarea{min-height:96px;resize:vertical}
+label.f{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
+.him{--c:var(--blue);--cs:var(--blue-soft)}.her{--c:var(--green);--cs:var(--green-soft)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c);display:inline-block;flex:none}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:2px 10px;border-radius:999px;background:var(--cs);color:var(--c)}
+
+/* demo banner */
+.demo{background:var(--honey-soft);color:light-dark(#5c3f00,#f6d48a);font-size:14px;padding:8px 16px;padding-top:calc(8px + env(safe-area-inset-top));text-align:center}
+.demo button{text-decoration:underline;font-weight:800}
+
+/* hero */
+.hero{background:var(--grad);color:#fff;padding:calc(22px + env(safe-area-inset-top)) 20px 64px;position:relative;overflow:hidden}
+.demo+.hero{padding-top:22px}
+.hero svg.comb{position:absolute;right:-30px;top:-20px;width:240px;opacity:.16}
+.hero .inner{max-width:528px;margin:0 auto;position:relative}
+.hero h1{font-size:clamp(28px,7vw,36px)}
+.clocks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:16px}
+.clock{background:rgba(255,255,255,.16);border-radius:16px;padding:10px 12px;backdrop-filter:blur(4px)}
+.clock b{font-family:Fredoka,sans-serif;font-size:28px;font-weight:600;display:block;line-height:1.1;font-variant-numeric:tabular-nums}
+.clock span{font-size:13px;opacity:.92}
+.lift{margin-top:-48px;position:relative}
+.count{display:flex;gap:16px;align-items:center}
+.count .big{font-family:Fredoka,sans-serif;font-size:56px;font-weight:600;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.nudges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.nudge{background:var(--card2);border:1.5px solid var(--line);border-radius:16px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;font-size:13px;min-height:72px}
+.nudge i{font-style:normal;font-size:26px;line-height:1.1}
+.nudge:active{transform:scale(.94)}
+.moods{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.mood{border-radius:16px;padding:12px;background:var(--cs);text-align:left}
+.mood .e{font-size:30px;line-height:1.1}
+.mood b{display:block;color:var(--c);font-size:13px}
+
+/* posts */
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.thumb{aspect-ratio:1;border-radius:12px;overflow:hidden;position:relative;background:var(--cs);border:3px solid var(--c);padding:0}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .note{padding:8px;font-size:13px;font-weight:700;text-align:left;color:var(--ink);height:100%;overflow:hidden}
+.day-h{position:sticky;top:0;z-index:2;background:var(--bg);padding:14px 0 6px;font-family:Fredoka,sans-serif;font-size:18px;font-weight:600}
+.post{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;margin:0 0 14px;border-top:5px solid var(--c)}
+.post img{width:100%;display:block;max-height:560px;object-fit:cover;background:var(--cs)}
+.post .meta{padding:12px 16px 14px}
+.post .cap{font-size:17px;margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.post.text .cap{font-family:Fredoka,sans-serif;font-size:22px;padding:22px 16px 0;margin:0;color:var(--c)}
+
+/* question */
+.q{font-family:Fredoka,sans-serif;font-size:24px;line-height:1.2;font-weight:600}
+.ans{border-radius:16px;padding:12px 14px;background:var(--cs);margin-top:10px}
+.ans b{color:var(--c);font-size:13px;display:block}
+.ans p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.sealed{border:2px dashed var(--c);background:transparent;color:var(--muted)}
+.bubble{max-width:85%;padding:8px 12px;border-radius:16px;background:var(--cs);margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.bubble.me{margin-left:auto;border-bottom-right-radius:4px}.bubble.them{border-bottom-left-radius:4px}
+details.past{border-top:1px solid var(--line);padding:10px 0}
+details.past summary{cursor:pointer;font-weight:700;list-style-position:outside;min-height:28px}
+
+/* letters */
+.env{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:14px;border-radius:18px;background:var(--card);box-shadow:var(--shadow);margin:10px 0}
+.env svg{flex:none}
+.env .t{font-family:Fredoka,sans-serif;font-size:18px;font-weight:600}
+.letter{background:light-dark(#fffaf0,#22261c);border-radius:8px;padding:24px 20px;font-size:18px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:inset 0 0 0 1px var(--line)}
+
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal .wd{font-size:12px;font-weight:800;color:var(--muted);padding:4px 0}
+.cal button{aspect-ratio:1;border-radius:12px;font-weight:700;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--card2)}
+.cal button.out{opacity:.35}.cal button.today{box-shadow:inset 0 0 0 2px var(--honey)}
+.cal button.sel{background:var(--ink);color:var(--bg)}
+.cal .dots{display:flex;gap:2px;height:6px}.cal .dots i{width:6px;height:6px;border-radius:50%}
+.k-visit{background:var(--honey)}.k-date{background:var(--blue)}.k-call{background:var(--green)}
+.ev{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.ev .sw{width:12px;height:12px;border-radius:4px;margin-top:6px;flex:none}
+
+/* recap */
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--card2);border-radius:16px;padding:12px}
+.stat b{font-family:Fredoka,sans-serif;font-size:32px;font-weight:600;display:block;line-height:1.1;font-variant-numeric:tabular-nums}
+.collage{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;border-radius:16px;overflow:hidden}
+.collage img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.collage img:first-child{grid-column:span 2;grid-row:span 2}
+
+/* nav, fab, sheets */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;font-size:12px;font-weight:700;color:var(--muted);text-decoration:none;min-height:56px}
+nav.tabs a.on{color:var(--ink)}nav.tabs a.on svg{stroke:url(#g)}
+nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fab{position:fixed;z-index:21;right:max(16px,calc(50% - 264px));bottom:calc(74px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;background:var(--grad);color:#fff;box-shadow:0 8px 24px rgba(30,110,120,.45);display:flex;align-items:center;justify-content:center}
+.fab svg{width:30px;height:30px;stroke:#fff;stroke-width:3;fill:none;stroke-linecap:round}
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(5,20,20,.45);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));animation:up .25s ease-out}
+.sheet .grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:-6px auto 14px}
+.preview{width:100%;max-height:300px;object-fit:cover;border-radius:16px;margin-top:10px}
+.pick{display:flex;align-items:center;justify-content:center;gap:10px;border:2px dashed var(--line);border-radius:16px;min-height:110px;font-weight:700;color:var(--muted);cursor:pointer;margin-top:6px}
+.pick input{display:none}
+.lightbox{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:16px}
+.lightbox img{max-width:100%;max-height:100%;border-radius:8px}
+#toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+.burst{position:fixed;z-index:70;pointer-events:none;font-size:30px;animation:float 1.8s ease-out forwards}
+.gotnudge{text-align:center;padding:10px 0}
+.gotnudge .e{font-size:72px;line-height:1.1;animation:pop .6s ease-out}
+.login{min-height:100vh;background:var(--grad);display:flex;align-items:center;justify-content:center;padding:24px}
+.login .card{width:100%;max-width:400px}
+.err{color:#d6455d;font-weight:700;font-size:14px;margin-top:8px}
+.empty{text-align:center;padding:28px 12px;color:var(--muted)}
+.welcome{position:fixed;inset:0;z-index:45;background:var(--grad);overflow:auto;padding:calc(28px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));animation:fade .4s}
+.welcome .in{max-width:520px;margin:0 auto;color:#fff;text-align:center}
+.welcome h1{font-size:clamp(28px,8vw,38px);margin:14px 0 18px}
+.welcome .letter{text-align:left;color:var(--ink);animation:up .6s ease-out}
+.welcome svg.big{width:110px;height:auto;animation:pop .7s ease-out}
+.tour{list-style:none;padding:0;margin:20px 0;text-align:left;display:grid;gap:8px}
+.tour li{background:rgba(255,255,255,.16);border-radius:14px;padding:10px 14px;font-weight:700}
+@keyframes up{from{transform:translateY(100%)}}@keyframes fade{from{opacity:0}}
+@keyframes float{0%{transform:translate(0,0) scale(.6);opacity:1}100%{transform:translate(var(--dx),-260px) scale(1.3);opacity:0}}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f7de1"/><stop offset="1" stop-color="#2aa86a"/></linearGradient></defs></svg>
+<div id="app"><div class="login"><h1 style="color:#fff">Our Hive</h1></div></div>
+<div id="layer"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+/* ============ CONFIG — the only part you need to edit ============ */
+const CONFIG = {
+  // Leave these two empty to run in preview (demo) mode. Paste your Supabase values to go live.
+  // Supabase → Project Settings → API Keys: the "Publishable key" (starts with sb_publishable_)
+  supabaseUrl: 'https://wocfgdlpbbhmhiwvgzgj.supabase.co/rest/v1/',          // e.g. 'https://abcdefgh.supabase.co'
+  supabaseAnonKey: 'sb_publishable_wQFbzJfSmWRKPrWPCMvECA_WhuMwNp3',      // e.g. 'sb_publishable_...'
+  appName: 'Our Hive',
+  // The daily question changes at midnight in this time zone (Ontario = 6am in Zurich)
+  questionTz: 'America/Toronto',
+  people: {
+    him: { name: 'Tootie',   pet: ['Tootie'],                          city: 'Zurich',  tz: 'Europe/Zurich' },
+    her: { name: 'Cutie Pa', pet: ['honey', 'cutie pa', 'busy bee'],   city: 'Sudbury', tz: 'America/Toronto' }
+  }
+};
+/* ================================================================= */
+
+const QUESTIONS = [
+ "What's one tiny thing that made you smile today?","If we could teleport anywhere for one hour right now, where would we go?",
+ "What's your favourite memory of us so far?","What song reminds you of me lately?","What would our perfect lazy Sunday look like?",
+ "What's something you've never told me but want to?","If we opened a little café together, what would be on the menu?",
+ "What's a habit of mine you secretly love?","What's the first thing you want to do next time we see each other?",
+ "Describe your dream house in three words.","What's a food you'd want us to cook together?","Which fictional couple are we most like?",
+ "What's something you're proud of this week?","What's your comfort movie and why?","If we had a pet, what would we name it?",
+ "What's the best gift you've ever received?","What's one thing on your bucket list you'd want to do with me?",
+ "What did you dream about recently?","What's your love language today?","What's a place you want to show me from your childhood?",
+ "If today had a colour, what would it be?","What's something you're looking forward to this month?",
+ "What's the funniest thing that's happened to us?","What's a skill you'd love us to learn together?",
+ "Breakfast for dinner or dinner for breakfast?","What's one word to describe us?","What would you title the movie of our relationship?",
+ "What's something small I could do to make your week better?","What's your ideal date night when we're in the same city?",
+ "What do you think we'll be doing in five years?","What made you first like me?","What's your current little obsession?",
+ "If you could have any superpower for a day, what would it be?","What's a tradition you'd love for us to start?",
+ "What's your go-to order at a restaurant?","Mountains or lake for our next trip?","What's something that always calms you down?",
+ "What's the last thing that made you laugh out loud?","Which season suits us best?","What's a compliment you'd like to hear more often?",
+ "If we wrote a bucket list for this year, what's the first item?","What's your favourite thing about where you live?",
+ "What's a book or show you think I should try?","Which of my outfits is your favourite?","What's something you miss about being together in person?",
+ "What's a silly argument we should settle once and for all?","What would you put in a care package for me?",
+ "What's your favourite way to spend a rainy day?","Where should our first big trip together be?","What are you grateful for today?",
+ "If you could relive one day with me, which would it be?","What's a goal you want me to cheer you on for?",
+ "What's your morning routine like right now?","What snack are you craving right now?","What's a cute nickname you haven't used on me yet?",
+ "What's the best advice you've ever gotten?","Which time of day do you miss me the most?","What would our theme song be?",
+ "What's something new you tried recently?","How do you want to celebrate our next anniversary?","What's one thing I do that makes you feel loved?",
+ "Coffee date or picnic date?","If we swapped lives for a day, what would you do first?","What's your favourite photo of us?",
+ "What's a little luxury that makes your day?","What's a question you've always wanted to ask me?"
+];
+const KINDS = [['breakfast','Breakfast'],['lunch','Lunch'],['dinner','Dinner'],['outfit','Outfit of the day'],['moment','A moment'],['note','Cute message']];
+const KLBL = Object.fromEntries(KINDS);
+const NUDGES = {hug:['🤗','Hug','a hug','hugs'],kiss:['😘','Kiss','a kiss','kisses'],think:['💭','Thinking of you','a "thinking of you"','"thinking of you"s'],miss:['🥺','Miss you','a "miss you"','"miss you"s']};
+const MOODS = [['😊','Happy'],['🥰','Loved'],['🥳','Excited'],['😌','Calm'],['😴','Sleepy'],['🐝','Busy'],['😤','Stressed'],['😔','Down'],['🤒','Unwell'],['🥺','Missing you']];
+const OPEN_WHEN = ['you miss me','you can\'t sleep','you had a bad day','you need a laugh','you\'re stressed about exams','you\'re proud of yourself','it\'s our anniversary','you need a hug'];
+const WELCOME = '__welcome__';
+const TABLES = ['profiles','posts','nudges','answers','comments','letters','events','moods'];
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id' + Math.random().toString(36).slice(2) + Date.now());
+const dk = (d, tz) => new Intl.DateTimeFormat('en-CA', {timeZone: tz, year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date(d));
+const tm = (d, tz) => new Intl.DateTimeFormat('en-GB', {timeZone: tz, hour:'2-digit', minute:'2-digit'}).format(new Date(d));
+const hourIn = tz => +new Intl.DateTimeFormat('en-GB', {timeZone: tz, hour:'numeric', hourCycle:'h23'}).format(new Date());
+const dayNum = k => Date.UTC(+k.slice(0,4), +k.slice(5,7)-1, +k.slice(8,10)) / 864e5;
+const keyOf = n => new Date(n * 864e5).toISOString().slice(0,10);
+const prettyDay = (k, o = {weekday:'long', day:'numeric', month:'long'}) => new Date(dayNum(k) * 864e5).toLocaleDateString('en-GB', {timeZone:'UTC', ...o});
+const ago = d => { const m = Math.round((Date.now() - new Date(d)) / 6e4); if (m < 1) return 'just now'; if (m < 60) return m + ' min ago'; const h = Math.round(m/60); if (h < 24) return h + ' h ago'; const dd = Math.round(h/24); return dd + (dd === 1 ? ' day ago' : ' days ago'); };
+const plural = (n, a, b) => n === 1 ? a : b;
+
+const S = { route: 'today', feedFilter: 'all', calSel: null, calMonth: null, recapMonth: null, letterTab: 'forme', t: {} };
+let store;
+
+const prof = id => (S.t.profiles || []).find(p => p.id === id);
+const whoOf = id => prof(id)?.who || 'him';
+const P = who => CONFIG.people[who];
+const me = () => prof(S.uid);
+const myWho = () => me()?.who;
+const partnerWho = () => myWho() === 'him' ? 'her' : 'him';
+const partnerId = () => (S.t.profiles || []).find(p => p.id !== S.uid)?.id;
+const myTz = () => P(myWho()).tz;
+const todayKey = () => dk(Date.now(), myTz());
+const petOf = who => { const p = P(who).pet; return p[(dayNum(todayKey())) % p.length]; };
+const qday = () => dk(Date.now(), CONFIG.questionTz);
+const questionFor = k => QUESTIONS[((dayNum(k) - dayNum('2026-01-01')) % QUESTIONS.length + QUESTIONS.length) % QUESTIONS.length];
+
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2400); }
+function burst(emoji, x, y) {
+  for (let i = 0; i < 12; i++) {
+    const s = document.createElement('span'); s.className = 'burst';
+    s.textContent = i % 4 === 0 ? (i % 8 ? '💙' : '💚') : emoji;
+    s.style.left = (x - 15 + (Math.random() * 60 - 30)) + 'px'; s.style.top = (y - 15) + 'px';
+    s.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px'); s.style.animationDelay = (i * 0.06) + 's';
+    document.body.appendChild(s); setTimeout(() => s.remove(), 2400);
+  }
+}
+async function compress(file, max = 1400, q = 0.82) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image(); await new Promise((r, j) => { img.onload = r; img.onerror = j; img.src = url; });
+    const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return await new Promise(r => c.toBlob(r, 'image/jpeg', q));
+  } finally { URL.revokeObjectURL(url); }
+}
+const blobToDataURL = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
+const loadScript = src => new Promise((r, j) => { const s = document.createElement('script'); s.src = src; s.onload = r; s.onerror = () => j(new Error('Could not load ' + src)); document.head.appendChild(s); });
+
+/* ---------- demo store (preview without a backend) ---------- */
+function art(h1, h2, shape) {
+  const shapes = {
+    plate: '<circle cx="200" cy="210" r="120" fill="#fff" opacity=".9"/><circle cx="200" cy="210" r="80" fill="'+h2+'" opacity=".55"/><circle cx="170" cy="190" r="22" fill="#ffd166"/>',
+    bowl: '<path d="M80 190h240a120 90 0 0 1-240 0z" fill="#fff" opacity=".92"/><circle cx="160" cy="180" r="18" fill="#ef476f"/><circle cx="210" cy="170" r="22" fill="#06d6a0"/><circle cx="250" cy="182" r="16" fill="#ffd166"/>',
+    shirt: '<path d="M140 90l-70 40 30 60 30-15v145h140V175l30 15 30-60-70-40c-10 25-30 35-60 35s-50-10-60-35z" fill="#fff" opacity=".92"/>',
+    lake: '<rect y="230" width="400" height="170" fill="#fff" opacity=".35"/><circle cx="290" cy="120" r="42" fill="#ffd166"/><path d="M0 240l90-90 70 60 60-80 90 110 90-60v60z" fill="#fff" opacity=".6"/>',
+    mug: '<rect x="120" y="130" width="140" height="160" rx="22" fill="#fff" opacity=".92"/><path d="M260 170h20a35 35 0 0 1 0 70h-20" stroke="#fff" stroke-width="16" fill="none" opacity=".92"/><path d="M165 105c0-20 20-20 20-40M205 105c0-20 20-20 20-40" stroke="#fff" stroke-width="8" fill="none" opacity=".7" stroke-linecap="round"/>'
+  };
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+h1+'"/><stop offset="1" stop-color="'+h2+'"/></linearGradient></defs><rect width="400" height="400" fill="url(#a)"/>'+shapes[shape]+'</svg>';
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+function seed() {
+  const H = 'u-him', G = 'u-her', now = Date.now(), hr = 36e5;
+  const iso = ms => new Date(ms).toISOString();
+  const tk = dk(now, 'Europe/Zurich'), yk = keyOf(dayNum(tk) - 1), qk = dk(now, CONFIG.questionTz), qy = keyOf(dayNum(qk) - 1);
+  return { as: H, t: {
+    profiles: [{id:H, who:'him', created_at: iso(now-90*864e5)}, {id:G, who:'her', created_at: iso(now-90*864e5)}],
+    posts: [
+      {id:uid(), author:G, kind:'breakfast', caption:'Oatmeal with blueberries before my shift 🫐', photo: art('#7dd3a8','#2aa86a','bowl'), created_at: iso(now-30*hr)},
+      {id:uid(), author:H, kind:'lunch', caption:'Rösti at the canteen, wish you were here to share', photo: art('#8ab8f0','#2f7de1','plate'), created_at: iso(now-27*hr)},
+      {id:uid(), author:G, kind:'moment', caption:'The lake was so calm this morning', photo: art('#9ad8c4','#2b97a8','lake'), created_at: iso(now-20*hr)},
+      {id:uid(), author:H, kind:'note', caption:'Good morning cutie pa! Have the best day ☀️', photo: null, created_at: iso(now-6*hr)},
+      {id:uid(), author:H, kind:'breakfast', caption:'Coffee on the train to Oerlikon', photo: art('#a7c7f2','#3d8be6','mug'), created_at: iso(now-3*hr)},
+      {id:uid(), author:G, kind:'outfit', caption:'Green sweater day, obviously 💚', photo: art('#a6e3bd','#1f9a5c','shirt'), created_at: iso(now-1*hr)}
+    ],
+    nudges: [{id:uid(), author:G, kind:'hug', seen_at:null, created_at: iso(now-2*hr)}, {id:uid(), author:G, kind:'kiss', seen_at:null, created_at: iso(now-1.5*hr)}, {id:uid(), author:H, kind:'hug', seen_at: iso(now-hr), created_at: iso(now-5*hr)}],
+    answers: [
+      {id:uid(), author:H, qday:qy, body:'The day we got lost looking for the lookout and found that bakery instead.', created_at: iso(now-28*hr)},
+      {id:uid(), author:G, qday:qy, body:'Sitting on the dock at sunset, you tried to skip rocks and failed every time 😂', created_at: iso(now-26*hr)},
+      {id:uid(), author:G, qday:qk, body:'A cinnamon bun from the bakery near my place!', created_at: iso(now-2*hr)}
+    ],
+    comments: [{id:uid(), author:H, qday:qy, body:'Excuse me, I got one to skip twice', created_at: iso(now-25*hr)}, {id:uid(), author:G, qday:qy, body:'Twice is not skipping, that\'s bouncing 😝', created_at: iso(now-24*hr)}],
+    letters: [
+      {id:uid(), author:G, title:'you miss me', body:'Hi Tootie,\n\nClose your eyes and imagine me squeezing your hand. I\'m always right here, just a few time zones away.\n\nLove, your busy bee', opened_at:null, created_at: iso(now-10*864e5)},
+      {id:uid(), author:G, title:'you had a bad day', body:'Bad days end. Go get a hot chocolate, put on a comfy hoodie and call me. 💚', opened_at: iso(now-3*864e5), created_at: iso(now-12*864e5)},
+      {id:uid(), author:H, title:WELCOME, body:'Hi honey!\n\nWelcome to our little hive 🐝 I made this so that even with an ocean and six hours between us, we can still share all the little things: your breakfast, your outfit, the view from the lake, a random hug in the middle of the day.\n\nThere\'s a new question for us every day, and there are letters hiding in here for whenever you need them.\n\nI love you and I can\'t wait to see you.\n\nYour Tootie', opened_at:null, created_at: iso(now-1*864e5)},
+      {id:uid(), author:H, title:'you\'re stressed about exams', body:'You are SO smart and so prepared. Deep breath. I\'m proud of you no matter what.', opened_at:null, created_at: iso(now-8*864e5)}
+    ],
+    events: [
+      {id:uid(), author:H, kind:'visit', title:'Christmas together!', day: keyOf(dayNum(tk) + 22), time:'', minutes:null, note:'Sample visit for the preview', created_at: iso(now-5*864e5)},
+      {id:uid(), author:G, kind:'date', title:'Movie night over video', day: keyOf(dayNum(tk) + 2), time:'20:00', minutes:null, note:'', created_at: iso(now-2*864e5)},
+      {id:uid(), author:H, kind:'call', title:'Call', day: yk, time:'', minutes:75, note:'', created_at: iso(now-25*hr)},
+      {id:uid(), author:G, kind:'call', title:'Call', day: keyOf(dayNum(tk) - 3), time:'', minutes:40, note:'', created_at: iso(now-3*864e5)}
+    ],
+    moods: [{id:uid(), author:H, emoji:'😴', note:'Long day at the test bench', created_at: iso(now-4*hr)}, {id:uid(), author:G, emoji:'🥰', note:'', created_at: iso(now-1*hr)}]
+  }};
+}
+function demoStore() {
+  const KEY = 'our-hive-demo-v2'; let db = null;
+  try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (!db || !db.t) db = seed();
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} };
+  return {
+    demo: true,
+    async session() { return { id: db.as }; },
+    async loadAll() { return JSON.parse(JSON.stringify(db.t)); },
+    async loadTable(t) { return JSON.parse(JSON.stringify(db.t[t])); },
+    async insert(t, row) { const r = { id: uid(), created_at: new Date().toISOString(), ...row }; db.t[t].push(r); save(); return r; },
+    async update(t, id, patch) { const r = db.t[t].find(x => x.id === id); if (r) Object.assign(r, patch); save(); },
+    async remove(t, id) { db.t[t] = db.t[t].filter(x => x.id !== id); save(); },
+    async upload(file) { return blobToDataURL(await compress(file, 900, 0.72)); },
+    photoUrl: p => p || '',
+    onChange() {},
+    async setPassword() { throw new Error('This works once the app is live'); },
+    switchUser() { db.as = db.as === 'u-him' ? 'u-her' : 'u-him'; save(); return db.as; },
+    reset() { db = seed(); save(); }
+  };
+}
+
+/* ---------- Supabase store (the real, shared version) ---------- */
+async function supaStore() {
+  await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
+  const sb = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey);
+  const signed = {};
+  const ok = ({ data, error }) => { if (error) throw error; return data; };
+  const api = {
+    demo: false, sb,
+    async session() { const { data } = await sb.auth.getSession(); return data.session ? { id: data.session.user.id } : null; },
+    async signIn(email, password) { ok(await sb.auth.signInWithPassword({ email, password })); },
+    async signOut() { await sb.auth.signOut(); },
+    async setPassword(password) { ok(await sb.auth.updateUser({ password })); },
+    async loadTable(t) { const rows = ok(await sb.from(t).select('*').order('created_at', { ascending: true }).limit(10000)); if (t === 'posts') await api.sign(rows.map(r => r.photo).filter(Boolean)); return rows; },
+    async loadAll() { const out = {}; await Promise.all(TABLES.map(async t => { out[t] = await api.loadTable(t); })); return out; },
+    async insert(t, row) { return ok(await sb.from(t).insert(row).select().single()); },
+    async update(t, id, patch) { ok(await sb.from(t).update(patch).eq('id', id)); },
+    async remove(t, id) { ok(await sb.from(t).delete().eq('id', id)); },
+    async upload(file) {
+      const blob = await compress(file); const path = uid() + '.jpg';
+      ok(await sb.storage.from('photos').upload(path, blob, { contentType: 'image/jpeg' }));
+      await api.sign([path]); return path;
+    },
+    async sign(paths) {
+      const need = [...new Set(paths)].filter(p => !signed[p]); if (!need.length) return;
+      for (let i = 0; i < need.length; i += 200) {
+        const { data } = await sb.storage.from('photos').createSignedUrls(need.slice(i, i + 200), 60 * 60 * 24 * 7);
+        (data || []).forEach(d => { if (d.signedUrl && d.path) signed[d.path] = d.signedUrl; });
+      }
+    },
+    photoUrl: p => signed[p] || '',
+    onChange(cb) { sb.channel('hive').on('postgres_changes', { event: '*', schema: 'public' }, p => cb(p.table)).subscribe(); }
+  };
+  return api;
+}
+
+/* ---------- data helpers ---------- */
+const mine = r => r.author === S.uid;
+const byNew = (a, b) => new Date(b.created_at) - new Date(a.created_at);
+const latestMood = id => (S.t.moods || []).filter(m => m.author === id).sort(byNew)[0];
+const welcomeBy = id => (S.t.letters || []).find(l => l.title === WELCOME && l.author === id);
+const welcomeDraft = () => `Hi ${P(partnerWho()).pet[0]}!\n\nWelcome to our little hive 🐝 I made this so that even with an ocean and six hours between us, we can still share all the little things: your breakfast, your outfit, the view from the lake, a random hug in the middle of the day.\n\nThere's a new question for us every day, and there are letters hiding in here for whenever you need them.\n\nI love you and I can't wait to see you.\n\nYour ${P(myWho()).name}`;
+const nextVisit = () => (S.t.events || []).filter(e => e.kind === 'visit' && e.day >= todayKey()).sort((a, b) => a.day < b.day ? -1 : 1)[0];
+async function act(fn, okMsg) { try { await fn(); if (okMsg) toast(okMsg); } catch (e) { console.error(e); toast(e.message || 'Something went wrong'); } }
+async function reload(t) { S.t[t] = await store.loadTable(t); render(); }
+async function ins(t, row) { const r = await store.insert(t, { author: S.uid, ...row }); S.t[t].push(r); render(); return r; }
+
+/* ---------- icons ---------- */
+const IC = {
+  today: '<svg viewBox="0 0 24 24"><path d="M12 2l8.66 5v10L12 22l-8.66-5V7z"/><path d="M12 16.5s-4-2.4-4-5.1A2.2 2.2 0 0 1 12 10a2.2 2.2 0 0 1 4 1.4c0 2.7-4 5.1-4 5.1z"/></svg>',
+  feed: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',
+  ask: '<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M10 9.5a2 2 0 1 1 3 1.7c-.6.4-1 .8-1 1.5M12 15.5h.01"/></svg>',
+  letters: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+  cal: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>',
+  plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'
+};
+const envelope = (c, open) => `<svg width="52" height="40" viewBox="0 0 52 40"><rect x="1" y="5" width="50" height="34" rx="5" fill="${c}" opacity=".18" stroke="${c}" stroke-width="2"/>${open ? `<path d="M2 8l24-7 24 7" fill="none" stroke="${c}" stroke-width="2"/>` : `<path d="M2 8l24 16L50 8" fill="none" stroke="${c}" stroke-width="2"/><path d="M26 30c-3-2-6-4-6-7a3 3 0 0 1 6-1 3 3 0 0 1 6 1c0 3-3 5-6 7z" fill="${c}"/>`}</svg>`;
+const comb = '<svg class="comb" viewBox="0 0 200 200" fill="none" stroke="#fff" stroke-width="4"><path d="M50 10l26 15v30L50 70 24 55V25zM102 10l26 15v30l-26 15-26-15V25zM76 55l26 15v30l-26 15-26-15V70zM128 55l26 15v30l-26 15-26-15V70zM102 100l26 15v30l-26 15-26-15v-30zM154 100l26 15v30l-26 15-26-15v-30z"/></svg>';
+
+/* ---------- views ---------- */
+function heroHtml() {
+  const w = myWho(), pw = partnerWho(), h = hourIn(myTz());
+  const hi = h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  const status = who => { const x = hourIn(P(who).tz); return x < 7 ? 'probably asleep' : x < 10 ? 'just waking up' : x < 12 ? 'morning' : x < 17 ? 'afternoon' : x < 22 ? 'evening' : 'winding down'; };
+  const clock = who => `<div class="clock"><span>${esc(who === w ? 'You' : P(who).name)} · ${esc(P(who).city)}</span><b>${tm(Date.now(), P(who).tz)}</b><span>${status(who)}</span></div>`;
+  return `<header class="hero">${comb}<div class="inner"><h1>${hi}, ${esc(petOf(w))}</h1><div class="clocks">${clock(w)}${clock(pw)}</div></div></header>`;
+}
+function thumbHtml(p) {
+  const c = whoOf(p.author);
+  return `<button class="thumb ${c}" data-act="open-post" data-id="${esc(p.id)}" aria-label="${esc(KLBL[p.kind] || 'Post')}">${p.photo ? `<img src="${esc(store.photoUrl(p.photo))}" alt="" loading="lazy">` : `<div class="note">${esc(p.caption)}</div>`}</button>`;
+}
+function viewToday() {
+  const pid = partnerId(), pw = partnerWho(), tk = todayKey();
+  const v = nextVisit();
+  const days = v ? dayNum(v.day) - dayNum(tk) : null;
+  const myM = latestMood(S.uid), pM = pid && latestMood(pid);
+  const posts = (S.t.posts || []).filter(p => dk(p.created_at, myTz()) === tk).sort(byNew);
+  const q = qday(), myA = S.t.answers.find(a => a.qday === q && mine(a)), pA = S.t.answers.find(a => a.qday === q && !mine(a));
+  return heroHtml() + `<div class="wrap lift">${welcomeCard()}
+  <section class="card">${v ? `<div class="count"><div class="big">${days}</div><div><h3>${days === 0 ? 'Today\'s the day!' : plural(days, 'day', 'days') + ' until we\'re together'}</h3><div class="muted small">${esc(v.title || 'Next visit')} · ${prettyDay(v.day)}</div></div></div>`
+    : `<div class="row between"><div><h3>When's the next visit?</h3><div class="muted small">Add it and we'll count down together</div></div><button class="btn sm" data-act="add-visit">Set date</button></div>`}</section>
+  <section class="card"><div class="row between"><h3>Send some love</h3><span class="muted tiny">to ${esc(petOf(pw))}</span></div><div class="nudges" style="margin-top:12px">${Object.entries(NUDGES).map(([k, n]) => `<button class="nudge" data-act="nudge" data-k="${k}"><i>${n[0]}</i>${n[1]}</button>`).join('')}</div></section>
+  <section class="card"><h3>How are we feeling?</h3><div class="moods" style="margin-top:12px">
+    <button class="mood ${myWho()}" data-act="mood"><b>You</b><div class="e">${myM ? esc(myM.emoji) : '＋'}</div><div class="tiny muted">${myM ? esc(myM.note || ago(myM.created_at)) : 'Tap to check in'}</div></button>
+    <div class="mood ${pw}"><b>${esc(P(pw).name)}</b><div class="e">${pM ? esc(pM.emoji) : '·'}</div><div class="tiny muted">${pM ? esc((pM.note ? pM.note + ' · ' : '') + ago(pM.created_at)) : 'No check-in yet'}</div></div>
+  </div></section>
+  <a class="card" href="#ask" style="display:block;text-decoration:none;color:inherit"><div class="row between"><span class="tag her" style="background:var(--honey-soft);color:var(--honey-ink)">Today's question</span><span class="tiny muted">${myA ? (pA ? 'Both answered, tap to read' : 'Waiting for ' + esc(petOf(pw))) : pA ? esc(P(pw).name) + ' answered! Your turn' : 'Answer to unlock'}</span></div><p class="q" style="margin:10px 0 0">${esc(questionFor(q))}</p></a>
+  <section class="card"><div class="row between"><h3>Today in the hive</h3><a href="#feed" class="small" style="color:var(--blue);font-weight:800">See all</a></div>
+  ${posts.length ? `<div class="grid3" style="margin-top:12px">${posts.map(thumbHtml).join('')}</div>` : `<div class="empty">Nothing yet today. Share your breakfast, an outfit, or just say hi!</div>`}</section>
+  ${store.demo ? '' : `<div class="row" style="justify-content:center"><button class="btn ghost sm" data-act="change-pw">Change password</button><button class="btn ghost sm" data-act="signout">Sign out</button></div>`}
+  </div>`;
+}
+function welcomeCard() {
+  const w = welcomeBy(S.uid), joined = !!partnerId(), pw = partnerWho(), she = pw === 'her' ? 'she' : 'he';
+  if (w?.opened_at) return '';
+  if (!w && joined && !(store.demo && myWho() === 'him')) return '';
+  return `<section class="card" style="background:var(--honey-soft)"><h3>${w ? 'Your welcome note is ready' : 'Write ' + esc(petOf(pw)) + ' a welcome note'}</h3><p class="small muted" style="margin:4px 0 10px">It pops up the very first time ${esc(P(pw).name)} opens the app${w ? ', and stays sealed until then.' : '.'}</p><div class="row"><button class="btn honey sm" data-act="write-welcome">${w ? 'Edit note' : 'Write it'}</button>${w ? `<button class="btn ghost sm" data-act="preview-welcome">Preview what ${she} sees</button>` : ''}</div></section>`;
+}
+function welcomeHtml(l, preview) {
+  const from = P(whoOf(l.author)).name;
+  return `<div class="welcome" role="dialog" aria-modal="true"><div class="in">${envelope('#ffffff', true).replace('<svg ', '<svg class="big" ')}<h1>Welcome to ${esc(CONFIG.appName)}, ${esc(P(whoOf(l.author) === 'him' ? 'her' : 'him').pet[0])}</h1>
+  <div class="letter">${esc(l.body)}</div>
+  <ul class="tour"><li>Tap + to share your breakfast, outfit or a little moment</li><li>Send hugs and kisses from the Today screen</li><li>Answer the daily question. Answers unlock once you've both replied</li><li>Check Letters: there are notes in there for when you need them</li></ul>
+  <button class="btn honey" style="min-width:220px" data-act="close-welcome" data-id="${esc(l.id)}" ${preview ? 'data-preview="1"' : ''}>${preview ? 'Close preview' : 'Open our hive 💙💚'}</button><p class="tiny" style="opacity:.85">From ${esc(from)}</p></div></div>`;
+}
+function maybeWelcome() {
+  const w = (S.t.letters || []).find(l => l.title === WELCOME && !mine(l) && !l.opened_at);
+  if (!w) return false; $('#layer').innerHTML = welcomeHtml(w, false); return true;
+}
+function postHtml(p) {
+  const c = whoOf(p.author), tz = P(c).tz;
+  const t = c === myWho() ? tm(p.created_at, myTz()) : `${tm(p.created_at, tz)} ${c === 'her' ? 'her' : 'his'} time · ${tm(p.created_at, myTz())} yours`;
+  return `<article class="post ${c} ${p.photo ? '' : 'text'}">${p.photo ? `<img src="${esc(store.photoUrl(p.photo))}" alt="${esc(p.caption)}" loading="lazy" data-act="zoom" data-src="${esc(store.photoUrl(p.photo))}">` : `<p class="cap">${esc(p.caption)}</p>`}
+  <div class="meta"><div class="row between"><span class="row" style="gap:8px"><span class="dot"></span><b>${esc(P(c).name)}</b><span class="tag">${esc(KLBL[p.kind] || 'Post')}</span></span>${mine(p) ? `<button class="tiny muted" data-act="del-post" data-id="${esc(p.id)}" style="min-height:32px">Delete</button>` : ''}</div>
+  ${p.photo && p.caption ? `<p class="cap">${esc(p.caption)}</p>` : ''}<div class="tiny muted" style="margin-top:6px">${esc(t)}</div></div></article>`;
+}
+function viewFeed() {
+  const f = S.feedFilter;
+  let ps = (S.t.posts || []).slice().sort(byNew).filter(p => f === 'all' ? true : f === 'mine' ? mine(p) : f === 'theirs' ? !mine(p) : p.kind === f);
+  const groups = {}; ps.forEach(p => { const k = dk(p.created_at, myTz()); (groups[k] = groups[k] || []).push(p); });
+  const chips = [['all','Everything'],['mine','Mine'],['theirs', P(partnerWho()).name], ...KINDS];
+  return `<div class="wrap" style="padding-top:calc(16px + env(safe-area-inset-top))"><div class="row between"><h1>Our days</h1><button class="btn honey sm" data-act="go-recap">Monthly recap</button></div>
+  <div class="chips" style="margin-top:10px">${chips.map(([k, l]) => `<button class="chip ${f === k ? 'on' : ''}" data-act="filter" data-k="${k}">${esc(l)}</button>`).join('')}</div>
+  ${Object.keys(groups).length ? Object.entries(groups).map(([k, arr]) => `<div class="day-h">${k === todayKey() ? 'Today' : prettyDay(k)}</div>${arr.map(postHtml).join('')}`).join('') : `<div class="empty card">No posts here yet. Tap the + button to share something.</div>`}</div>`;
+}
+function answersBlock(k) {
+  const pw = partnerWho(), myA = S.t.answers.find(a => a.qday === k && mine(a)), pA = S.t.answers.find(a => a.qday === k && !mine(a));
+  const a = (who, x, sealed) => `<div class="ans ${who} ${sealed ? 'sealed' : ''}"><b>${esc(who === myWho() ? 'You' : P(who).name)}</b><p>${sealed ? (x ? 'Answered and sealed. Lock yours in to reveal it.' : 'Hasn\'t answered yet') : esc(x.body)}</p></div>`;
+  if (!myA) return { myA, pA, html: a(pw, pA, true) };
+  return { myA, pA, html: a(myWho(), myA, false) + (pA ? a(pw, pA, false) : a(pw, null, true)) };
+}
+function viewAsk() {
+  const k = qday(), { myA, pA, html } = answersBlock(k);
+  const cm = S.t.comments.filter(c => c.qday === k).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+  const past = [...new Set(S.t.answers.map(a => a.qday))].filter(d => d < k).sort().reverse().slice(0, 30);
+  return `<div class="wrap" style="padding-top:calc(16px + env(safe-area-inset-top))"><h1>Daily question</h1><p class="muted small" style="margin:4px 0 0">A new one every day at midnight ${esc(P('her').city)} time. Answers stay sealed until you've both answered.</p>
+  <section class="card"><p class="q">${esc(questionFor(k))}</p>
+  ${myA ? '' : `<form data-form="answer"><textarea name="body" required placeholder="Your answer…" maxlength="2000"></textarea><button class="btn" style="width:100%;margin-top:10px">Lock in my answer</button></form>`}
+  ${html}
+  ${myA && pA ? `<h3 style="margin-top:18px">Talk about it</h3>${cm.map(c => `<div class="bubble ${whoOf(c.author)} ${mine(c) ? 'me' : 'them'}">${esc(c.body)}</div>`).join('') || '<p class="muted small">Start the conversation…</p>'}
+  <form data-form="comment" class="row" style="margin-top:8px;flex-wrap:nowrap"><input type="text" name="body" required placeholder="Say something sweet" maxlength="1000"><button class="btn sm">Send</button></form>` : ''}</section>
+  ${past.length ? `<section class="card"><h3>Past questions</h3>${past.map(d => { const b = answersBlock(d); const n = S.t.comments.filter(c => c.qday === d).length; return `<details class="past"><summary>${esc(questionFor(d))} <span class="tiny muted">· ${prettyDay(d, {day:'numeric', month:'short'})}</span></summary>${b.html}${n ? `<p class="tiny muted">${n} ${plural(n, 'message', 'messages')} about this one</p>` : ''}</details>`; }).join('')}</section>` : ''}</div>`;
+}
+function viewLetters() {
+  const tab = S.letterTab, pw = partnerWho();
+  const list = S.t.letters.filter(l => l.title !== WELCOME && (tab === 'forme' ? !mine(l) : mine(l))).sort(byNew);
+  return `<div class="wrap" style="padding-top:calc(16px + env(safe-area-inset-top))"><div class="row between"><h1>Open when…</h1><button class="btn sm" data-act="write-letter">Write one</button></div>
+  <div class="chips" style="margin-top:10px"><button class="chip ${tab === 'forme' ? 'on' : ''}" data-act="ltab" data-k="forme">For me</button><button class="chip ${tab === 'mine' ? 'on' : ''}" data-act="ltab" data-k="mine">I wrote</button></div>
+  ${list.length ? list.map(l => { const c = whoOf(l.author), col = c === 'him' ? '#2f7de1' : '#2aa86a'; return `<button class="env" data-act="letter" data-id="${esc(l.id)}">${envelope(col, !!l.opened_at)}<div><div class="t">Open when ${esc(l.title)}</div><div class="tiny muted">${tab === 'forme' ? (l.opened_at ? 'Opened ' + ago(l.opened_at) : 'Sealed, from ' + esc(P(c).name)) : (l.opened_at ? esc(petOf(pw)) + ' opened it ' + ago(l.opened_at) : 'Still sealed')}</div></div></button>`; }).join('')
+   : `<div class="empty card">${tab === 'forme' ? 'No letters for you yet. Maybe drop a hint 😉' : `Write ${esc(petOf(pw))} a letter to open on a hard (or happy) day.`}</div>`}</div>`;
+}
+function viewCal() {
+  const tk = todayKey(); S.calMonth = S.calMonth || tk.slice(0, 7); S.calSel = S.calSel || tk;
+  const [y, m] = S.calMonth.split('-').map(Number), first = Date.UTC(y, m - 1, 1) / 864e5, startDow = (new Date(first * 864e5).getUTCDay() + 6) % 7;
+  const evs = S.t.events || [], cells = [];
+  for (let i = 0; i < 42; i++) { const n = first - startDow + i, k = keyOf(n); cells.push(k); }
+  if (cells.slice(35).every(k => k.slice(0, 7) !== S.calMonth)) cells.length = 35;
+  const sel = evs.filter(e => e.day === S.calSel).sort((a, b) => (a.time || '') < (b.time || '') ? -1 : 1);
+  const up = evs.filter(e => e.day >= tk && e.kind !== 'call').sort((a, b) => a.day < b.day ? -1 : 1).slice(0, 5);
+  const monthCalls = evs.filter(e => e.kind === 'call' && e.day.slice(0, 7) === S.calMonth);
+  const evRow = e => `<div class="ev"><span class="sw k-${esc(e.kind)}"></span><div style="flex:1"><b>${esc(e.kind === 'call' ? 'Call' + (e.minutes ? ' · ' + e.minutes + ' min' : '') : e.title)}</b><div class="tiny muted">${e.kind === 'call' ? '' : esc({visit:'Visit', date:'Date'}[e.kind] || '') + ' · '}${prettyDay(e.day, {weekday:'short', day:'numeric', month:'short'})}${e.time ? ' · ' + esc(e.time) : ''} · added by ${esc(P(whoOf(e.author)).name)}</div>${e.note ? `<div class="small">${esc(e.note)}</div>` : ''}</div><button class="tiny muted" data-act="del-ev" data-id="${esc(e.id)}" style="min-height:32px">Remove</button></div>`;
+  return `<div class="wrap" style="padding-top:calc(16px + env(safe-area-inset-top))"><div class="row between"><h1>Our calendar</h1><button class="btn sm" data-act="log-call">Log a call</button></div>
+  <section class="card"><div class="row between" style="margin-bottom:10px"><button class="btn ghost sm" data-act="cal-m" data-d="-1" aria-label="Previous month">‹</button><h3>${new Date(first * 864e5).toLocaleDateString('en-GB', {timeZone:'UTC', month:'long', year:'numeric'})}</h3><button class="btn ghost sm" data-act="cal-m" data-d="1" aria-label="Next month">›</button></div>
+  <div class="cal">${['M','T','W','T','F','S','S'].map(d => `<div class="wd">${d}</div>`).join('')}${cells.map(k => { const e = evs.filter(x => x.day === k); return `<button data-act="cal-day" data-k="${k}" class="${k.slice(0, 7) !== S.calMonth ? 'out' : ''} ${k === tk ? 'today' : ''} ${k === S.calSel ? 'sel' : ''}">${+k.slice(8)}<span class="dots">${[...new Set(e.map(x => x.kind))].map(x => `<i class="k-${esc(x)}"></i>`).join('')}</span></button>`; }).join('')}</div>
+  <div class="row tiny muted" style="margin-top:10px;gap:14px"><span class="row" style="gap:5px"><i class="dot k-visit"></i>Visit</span><span class="row" style="gap:5px"><i class="dot k-date"></i>Date</span><span class="row" style="gap:5px"><i class="dot k-call"></i>Call</span><span style="margin-left:auto">${monthCalls.length} ${plural(monthCalls.length, 'call', 'calls')} this month</span></div></section>
+  <section class="card"><div class="row between"><h3>${prettyDay(S.calSel)}</h3><button class="btn ghost sm" data-act="add-ev">Add</button></div>${sel.length ? sel.map(evRow).join('') : '<p class="muted small">Nothing planned. Add a date, a call or a visit.</p>'}</section>
+  ${up.length ? `<section class="card"><h3>Coming up</h3>${up.map(evRow).join('')}</section>` : ''}</div>`;
+}
+function viewRecap() {
+  const tk = todayKey(); S.recapMonth = S.recapMonth || tk.slice(0, 7); const M = S.recapMonth;
+  const inM = r => dk(r.created_at, myTz()).slice(0, 7) === M;
+  const posts = S.t.posts.filter(inM), photos = posts.filter(p => p.photo).sort(byNew);
+  const nud = S.t.nudges.filter(inM), calls = S.t.events.filter(e => e.kind === 'call' && e.day.slice(0, 7) === M), dates = S.t.events.filter(e => e.kind === 'date' && e.day.slice(0, 7) === M);
+  const qd = [...new Set(S.t.answers.filter(a => a.qday.slice(0, 7) === M).map(a => a.qday))].filter(d => S.t.answers.filter(a => a.qday === d).length >= 2);
+  const moodTop = id => { const c = {}; S.t.moods.filter(m => m.author === id && inM(m)).forEach(m => c[m.emoji] = (c[m.emoji] || 0) + 1); return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]).join(' ') || '·'; };
+  const pc = who => posts.filter(p => whoOf(p.author) === who).length;
+  const [y, m] = M.split('-').map(Number);
+  return `<div class="wrap" style="padding-top:calc(16px + env(safe-area-inset-top))"><div class="row between"><button class="btn ghost sm" data-act="go-feed">‹ Feed</button><div class="row"><button class="btn ghost sm" data-act="rc-m" data-d="-1" aria-label="Previous month">‹</button><button class="btn ghost sm" data-act="rc-m" data-d="1" aria-label="Next month">›</button></div></div>
+  <h1 style="margin-top:14px">Our ${new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString('en-GB', {timeZone:'UTC', month:'long'})}</h1>
+  ${photos.length ? `<div class="collage card" style="padding:0">${photos.slice(0, 13).map(p => `<img src="${esc(store.photoUrl(p.photo))}" alt="" loading="lazy" data-act="zoom" data-src="${esc(store.photoUrl(p.photo))}">`).join('')}</div>` : '<div class="empty card">No photos this month yet.</div>'}
+  <div class="stats"><div class="stat him"><b style="color:var(--c)">${pc('him')}</b><span class="small">posts from ${esc(P('him').name)}</span></div><div class="stat her"><b style="color:var(--c)">${pc('her')}</b><span class="small">posts from ${esc(P('her').name)}</span></div>
+  <div class="stat"><b>${nud.filter(n => n.kind === 'hug').length}</b><span class="small">hugs sent</span></div><div class="stat"><b>${nud.filter(n => n.kind === 'kiss').length}</b><span class="small">kisses sent</span></div>
+  <div class="stat"><b>${calls.length}</b><span class="small">calls · ${Math.round(calls.reduce((s, c) => s + (+c.minutes || 0), 0) / 6) / 10} h total</span></div><div class="stat"><b>${dates.length}</b><span class="small">dates</span></div>
+  <div class="stat"><b>${qd.length}</b><span class="small">questions answered together</span></div><div class="stat"><b style="font-size:26px">${moodTop(S.uid)}</b><span class="small">your top moods</span></div></div></div>`;
+}
+const VIEWS = { today: viewToday, feed: viewFeed, ask: viewAsk, letters: viewLetters, cal: viewCal, recap: viewRecap };
+function render() {
+  if (!me()) return;
+  const r = VIEWS[S.route] ? S.route : 'today';
+  const banner = store.demo ? `<div class="demo">Preview mode with sample data · viewing as <b>${esc(P(myWho()).name)}</b> · <button data-act="switch">switch to ${esc(P(partnerWho()).name)}</button> · <button data-act="reset">reset</button></div>` : '';
+  const y = window.scrollY, same = render._last === r; render._last = r;
+  const navOn = r === 'recap' ? 'feed' : r;
+  $('#app').innerHTML = banner + VIEWS[r]() + `<button class="fab" data-act="new-post" aria-label="Share something">${IC.plus}</button>
+  <nav class="tabs"><div class="in">${[['today','Today'],['feed','Feed'],['ask','Question'],['letters','Letters'],['cal','Calendar']].map(([k, l]) => `<a href="#${k}" class="${navOn === k ? 'on' : ''}">${IC[k]}${l}</a>`).join('')}</div></nav>`;
+  if (same) window.scrollTo(0, y); else window.scrollTo(0, 0);
+}
+
+/* ---------- sheets ---------- */
+function sheet(html) { $('#layer').innerHTML = `<div class="scrim" data-act="close-bg"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div></div>`; }
+function closeSheet() { $('#layer').innerHTML = ''; }
+function postSheet() {
+  S.draftFile = null;
+  sheet(`<h2>Share with ${esc(petOf(partnerWho()))}</h2><form data-form="post"><label class="f">What is it?</label><div class="chips" id="kinds">${KINDS.map(([k, l], i) => `<button type="button" class="chip ${i === 0 ? 'on' : ''}" data-act="kind" data-k="${k}">${esc(l)}</button>`).join('')}</div><input type="hidden" name="kind" value="breakfast">
+  <label class="pick" id="pick"><input type="file" accept="image/*" name="photo" data-change="photo">Add a photo (camera or gallery)</label><img id="prev" class="preview" hidden alt="">
+  <label class="f" for="cap">Caption</label><textarea id="cap" name="caption" placeholder="What's happening?" maxlength="1000"></textarea>
+  <button class="btn" style="width:100%;margin-top:14px" id="postbtn">Post it</button></form>`);
+}
+function moodSheet() {
+  sheet(`<h2>How are you feeling?</h2><form data-form="mood"><div class="nudges" style="grid-template-columns:repeat(5,minmax(0,1fr));margin-top:12px">${MOODS.map(([e, l], i) => `<button type="button" class="nudge ${i === 0 ? 'on' : ''}" data-act="pick-mood" data-e="${e}" style="${i === 0 ? 'border-color:var(--ink)' : ''}"><i>${e}</i>${esc(l)}</button>`).join('')}</div><input type="hidden" name="emoji" value="${MOODS[0][0]}">
+  <label class="f" for="mn">Want to say why? (optional)</label><input id="mn" type="text" name="note" maxlength="140" placeholder="e.g. exam went well!"><button class="btn" style="width:100%;margin-top:14px">Check in</button></form>`);
+}
+function evSheet(kind, day) {
+  sheet(`<h2>${kind === 'call' ? 'Log a call' : 'Add to calendar'}</h2><form data-form="event">
+  <label class="f" for="ek">Type</label><select id="ek" name="kind"><option value="date" ${kind === 'date' ? 'selected' : ''}>Date night</option><option value="call" ${kind === 'call' ? 'selected' : ''}>Call</option><option value="visit" ${kind === 'visit' ? 'selected' : ''}>Visit (counts down on Today)</option></select>
+  <label class="f" for="et">Title</label><input id="et" type="text" name="title" maxlength="80" placeholder="${kind === 'visit' ? 'e.g. Christmas together!' : 'e.g. Movie night over video'}">
+  <div class="row" style="flex-wrap:nowrap"><div style="flex:1"><label class="f" for="ed">Day</label><input id="ed" type="date" name="day" required value="${esc(day)}"></div><div style="flex:1"><label class="f" for="etm">Time (optional)</label><input id="etm" type="time" name="time"></div></div>
+  <label class="f" for="em">Call length in minutes (for calls)</label><input id="em" type="number" name="minutes" min="1" max="1440" inputmode="numeric" placeholder="e.g. 45">
+  <label class="f" for="en">Note</label><input id="en" type="text" name="note" maxlength="200"><button class="btn" style="width:100%;margin-top:14px">Save</button></form>`);
+}
+function letterSheet() {
+  sheet(`<h2>Write an "open when" letter</h2><form data-form="letter"><label class="f" for="lt">Open when…</label><input id="lt" type="text" name="title" required maxlength="80" placeholder="you miss me">
+  <div class="chips" style="margin-top:8px">${OPEN_WHEN.map(o => `<button type="button" class="chip" data-act="ow" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+  <label class="f" for="lb">Your letter</label><textarea id="lb" name="body" required style="min-height:180px" placeholder="Dear ${esc(petOf(partnerWho()))},"></textarea>
+  <p class="tiny muted">It stays sealed until ${esc(P(partnerWho()).name)} chooses to open it.</p><button class="btn" style="width:100%">Seal it</button></form>`);
+}
+function showNudges() {
+  const un = S.t.nudges.filter(n => !mine(n) && !n.seen_at);
+  if (!un.length || $('#layer').innerHTML) return;
+  const c = {}; un.forEach(n => c[n.kind] = (c[n.kind] || 0) + 1);
+  const pw = partnerWho(), top = un.sort(byNew)[0];
+  const list = Object.entries(c).map(([k, n]) => n === 1 ? NUDGES[k][2] : n + ' ' + NUDGES[k][3]);
+  const txt = list.length > 1 ? list.slice(0, -1).join(', ') + ' and ' + list.slice(-1) : list[0];
+  sheet(`<div class="gotnudge"><div class="e">${NUDGES[top.kind]?.[0] || '💙'}</div><h2 style="margin-top:8px">${esc(P(pw).name)} sent you ${esc(txt)}!</h2><p class="muted small">${ago(top.created_at)}</p><div class="row" style="justify-content:center;margin-top:12px"><button class="btn" data-act="nudge-back" data-k="${esc(top.kind)}">Send one back</button><button class="btn ghost" data-act="ack">Aww, thanks</button></div></div>`);
+  setTimeout(() => burst(NUDGES[top.kind]?.[0] || '💙', innerWidth / 2, innerHeight * 0.6), 150);
+  Promise.all(un.map(n => store.update('nudges', n.id, { seen_at: new Date().toISOString() }).then(() => n.seen_at = new Date().toISOString()))).catch(console.error);
+}
+
+/* ---------- actions ---------- */
+async function sendNudge(k, el) {
+  const r = el?.getBoundingClientRect(); burst(NUDGES[k][0], r ? r.left + r.width / 2 : innerWidth / 2, r ? r.top : innerHeight / 2);
+  await act(() => ins('nudges', { kind: k, seen_at: null }), `${NUDGES[k][1]} sent to ${petOf(partnerWho())}`);
+}
+const A = {
+  'new-post': postSheet, mood: moodSheet, 'close-bg': (el, e) => { if (e.target === el) closeSheet(); }, ack: closeSheet,
+  'nudge': el => sendNudge(el.dataset.k, el),
+  'nudge-back': el => { closeSheet(); sendNudge(el.dataset.k, null); },
+  kind: el => { el.parentElement.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === el)); el.form.kind.value = el.dataset.k; },
+  'pick-mood': el => { el.parentElement.querySelectorAll('.nudge').forEach(c => c.style.borderColor = c === el ? 'var(--ink)' : ''); el.form.emoji.value = el.dataset.e; },
+  ow: el => { el.form.title.value = el.dataset.v; },
+  filter: el => { S.feedFilter = el.dataset.k; render(); },
+  ltab: el => { S.letterTab = el.dataset.k; render(); },
+  'go-recap': () => { location.hash = 'recap'; }, 'go-feed': () => { location.hash = 'feed'; },
+  zoom: el => { $('#layer').innerHTML = `<div class="lightbox" data-act="ack"><img src="${esc(el.dataset.src)}" alt=""></div>`; },
+  'open-post': el => { const p = S.t.posts.find(x => x.id === el.dataset.id); if (p) sheet(postHtml(p)); },
+  'del-post': el => { if (el.dataset.sure) { closeSheet(); act(async () => { await store.remove('posts', el.dataset.id); S.t.posts = S.t.posts.filter(p => p.id !== el.dataset.id); render(); }, 'Deleted'); } else { el.dataset.sure = 1; el.textContent = 'Tap again to delete'; } },
+  'del-ev': el => { if (el.dataset.sure) act(async () => { await store.remove('events', el.dataset.id); S.t.events = S.t.events.filter(p => p.id !== el.dataset.id); render(); }, 'Removed'); else { el.dataset.sure = 1; el.textContent = 'Tap again'; } },
+  'add-visit': () => evSheet('visit', todayKey()), 'add-ev': () => evSheet('date', S.calSel), 'log-call': () => evSheet('call', todayKey()),
+  'cal-day': el => { S.calSel = el.dataset.k; render(); },
+  'cal-m': el => { const [y, m] = S.calMonth.split('-').map(Number), d = new Date(Date.UTC(y, m - 1 + +el.dataset.d, 1)); S.calMonth = d.toISOString().slice(0, 7); render(); },
+  'rc-m': el => { const [y, m] = S.recapMonth.split('-').map(Number), d = new Date(Date.UTC(y, m - 1 + +el.dataset.d, 1)); S.recapMonth = d.toISOString().slice(0, 7); render(); },
+  'write-letter': letterSheet,
+  letter: el => {
+    const l = S.t.letters.find(x => x.id === el.dataset.id); if (!l) return;
+    if (!mine(l) && !l.opened_at) return sheet(`<div class="gotnudge">${envelope(whoOf(l.author) === 'him' ? '#2f7de1' : '#2aa86a', false)}<h2 style="margin-top:10px">Open when ${esc(l.title)}?</h2><p class="muted small">${esc(P(whoOf(l.author)).name)} will see that you opened it.</p><div class="row" style="justify-content:center"><button class="btn" data-act="open-letter" data-id="${esc(l.id)}">Open it</button><button class="btn ghost" data-act="ack">Save it for later</button></div></div>`);
+    sheet(`<h2>Open when ${esc(l.title)}</h2><p class="tiny muted">From ${esc(P(whoOf(l.author)).name)} · written ${prettyDay(dk(l.created_at, myTz()), {day:'numeric', month:'long', year:'numeric'})}</p><div class="letter">${esc(l.body)}</div>${mine(l) ? `<button class="btn ghost sm" style="margin-top:12px" data-act="del-letter" data-id="${esc(l.id)}">Delete letter</button>` : ''}`);
+  },
+  'open-letter': el => act(async () => { const l = S.t.letters.find(x => x.id === el.dataset.id); const t = new Date().toISOString(); await store.update('letters', l.id, { opened_at: t }); l.opened_at = t; render(); A.letter(el); burst('💌', innerWidth / 2, innerHeight * 0.7); }),
+  'del-letter': el => { if (el.dataset.sure) { closeSheet(); act(async () => { await store.remove('letters', el.dataset.id); S.t.letters = S.t.letters.filter(p => p.id !== el.dataset.id); render(); }, 'Deleted'); } else { el.dataset.sure = 1; el.textContent = 'Tap again to delete'; } },
+  switch: async () => { S.uid = store.switchUser(); S.t = await store.loadAll(); closeSheet(); render(); if (!maybeWelcome()) showNudges(); },
+  reset: async () => { store.reset(); S.uid = (await store.session()).id; S.t = await store.loadAll(); render(); toast('Preview reset'); },
+  'write-welcome': () => { const w = welcomeBy(S.uid); sheet(`<h2>Welcome note for ${esc(petOf(partnerWho()))}</h2><p class="tiny muted">Shown once, full screen, the first time ${esc(P(partnerWho()).name)} opens the app. Make it yours!</p><form data-form="welcome"><textarea name="body" required style="min-height:280px">${esc(w ? w.body : welcomeDraft())}</textarea><button class="btn" style="width:100%;margin-top:12px">Save note</button></form>`); },
+  'preview-welcome': () => { const w = welcomeBy(S.uid); if (w) $('#layer').innerHTML = welcomeHtml(w, true); },
+  'close-welcome': el => {
+    closeSheet(); if (el.dataset.preview) return;
+    burst('💛', innerWidth / 2, innerHeight * 0.7);
+    act(async () => { const l = S.t.letters.find(x => x.id === el.dataset.id); const t = new Date().toISOString(); await store.update('letters', l.id, { opened_at: t }); l.opened_at = t; render(); setTimeout(showNudges, 900); });
+  },
+  'change-pw': () => sheet(`<h2>Change password</h2><form data-form="pw"><label class="f" for="np">New password</label><input id="np" type="password" name="pw" required minlength="8" autocomplete="new-password"><label class="f" for="np2">Again</label><input id="np2" type="password" name="pw2" required minlength="8" autocomplete="new-password"><button class="btn" style="width:100%;margin-top:14px">Save</button></form>`),
+  signout: async () => { await store.signOut(); location.reload(); }
+};
+const F = {
+  async post(f, btn) {
+    const caption = f.caption.value.trim(), kind = f.kind.value;
+    if (!S.draftFile && !caption) return toast('Add a photo or a message');
+    btn.disabled = true; btn.textContent = 'Posting…';
+    await act(async () => { const photo = S.draftFile ? await store.upload(S.draftFile) : null; await ins('posts', { kind, caption, photo }); closeSheet(); }, 'Shared 💙💚');
+    btn.disabled = false; btn.textContent = 'Post it';
+  },
+  async welcome(f) { const body = f.body.value, w = welcomeBy(S.uid); await act(async () => { if (w) { await store.update('letters', w.id, { body }); w.body = body; } else await ins('letters', { title: WELCOME, body, opened_at: null }); closeSheet(); render(); }, 'Welcome note saved 💌'); },
+  async pw(f) { if (f.pw.value !== f.pw2.value) return toast('Passwords don\'t match'); await act(async () => { await store.setPassword(f.pw.value); closeSheet(); }, 'Password changed'); },
+  async mood(f) { await act(async () => { await ins('moods', { emoji: f.emoji.value, note: f.note.value.trim() }); closeSheet(); }, 'Checked in'); },
+  async answer(f) { const body = f.body.value.trim(); if (!body) return; await act(() => ins('answers', { qday: qday(), body }), 'Answer locked in 🔒'); },
+  async comment(f) { const body = f.body.value.trim(); if (!body) return; await act(() => ins('comments', { qday: qday(), body })); },
+  async letter(f) { await act(async () => { await ins('letters', { title: f.title.value.trim().replace(/^open when\s*/i, ''), body: f.body.value, opened_at: null }); S.letterTab = 'mine'; closeSheet(); render(); }, 'Sealed with love 💌'); },
+  async event(f) {
+    const kind = f.kind.value, row = { kind, title: f.title.value.trim() || (kind === 'call' ? 'Call' : kind === 'visit' ? 'Next visit' : 'Date night'), day: f.day.value, time: f.time.value || '', minutes: f.minutes.value ? Math.round(+f.minutes.value) : null, note: f.note.value.trim() };
+    await act(async () => { await ins('events', row); S.calSel = row.day; S.calMonth = row.day.slice(0, 7); closeSheet(); }, kind === 'call' ? 'Call logged' : 'Added to the calendar');
+  }
+};
+document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el && A[el.dataset.act]) { if (el.tagName === 'BUTTON' && el.type !== 'submit') e.preventDefault(); A[el.dataset.act](el, e); } });
+document.addEventListener('submit', e => { const f = e.target.closest('form[data-form]'); if (!f) return; e.preventDefault(); const fn = F[f.dataset.form]; if (fn) fn(f, f.querySelector('button:not([type=button])')); });
+document.addEventListener('change', e => {
+  if (e.target.dataset.change !== 'photo') return;
+  const file = e.target.files[0]; if (!file) return; S.draftFile = file;
+  const pv = $('#prev'); pv.src = URL.createObjectURL(file); pv.hidden = false; $('#pick').childNodes[1].textContent = 'Change photo';
+});
+addEventListener('hashchange', () => { S.route = location.hash.slice(1) || 'today'; closeSheet(); render(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+/* ---------- login & first-run ---------- */
+function renderLogin(msg) {
+  $('#app').innerHTML = `<div class="login"><div class="card"><h1>${esc(CONFIG.appName)}</h1><p class="muted">Private. Sign in with the details you were given.</p><form id="lf"><label class="f" for="le">Email</label><input id="le" type="email" name="email" required autocomplete="email"><label class="f" for="lp">Password</label><input id="lp" type="password" name="pw" required minlength="6" autocomplete="current-password">
+  <button class="btn" style="width:100%;margin-top:16px">Sign in</button><div class="err" id="lerr">${esc(msg || '')}</div></form></div></div>`;
+  $('#lf').addEventListener('submit', async e => {
+    e.preventDefault(); const f = e.target, b = f.querySelector('button'); b.disabled = true;
+    try { await store.signIn(f.email.value.trim(), f.pw.value); location.reload(); }
+    catch (err) { b.disabled = false; $('#lerr').textContent = /invalid/i.test(err.message) ? 'That email or password doesn\'t look right.' : err.message; }
+  });
+}
+async function renderWho() {
+  const taken = (S.t.profiles || []).map(p => p.who), free = ['him','her'].filter(w => !taken.includes(w));
+  if (free.length === 1) { await store.insert('profiles', { id: S.uid, who: free[0] }); S.t.profiles = await store.loadTable('profiles'); return start(); }
+  $('#app').innerHTML = `<div class="login"><div class="card"><h1>Who's this?</h1><p class="muted">Pick once, it sets your colour and time zone.</p><div class="row" style="margin-top:12px">${['him','her'].filter(w => !taken.includes(w)).map(w => `<button class="btn" style="flex:1;background:${w === 'him' ? 'var(--blue)' : 'var(--green)'}" data-who="${w}">${esc(P(w).name)}</button>`).join('') || '<p class="err">Both spots are taken already.</p>'}</div></div></div>`;
+  $('#app').querySelectorAll('[data-who]').forEach(b => b.onclick = async () => { await store.insert('profiles', { id: S.uid, who: b.dataset.who }); S.t.profiles = await store.loadTable('profiles'); start(); });
+}
+function start() {
+  S.route = location.hash.slice(1) || 'today'; render(); if (!maybeWelcome()) showNudges();
+  let pend = new Set(), h;
+  store.onChange(t => { pend.add(t); clearTimeout(h); h = setTimeout(async () => { const ts = [...pend]; pend.clear(); for (const x of ts) if (TABLES.includes(x)) S.t[x] = await store.loadTable(x); render(); showNudges(); }, 300); });
+  setInterval(() => { if (!$('#layer').innerHTML && S.route === 'today') render(); }, 60000);
+  document.addEventListener('visibilitychange', async () => { if (document.visibilityState === 'visible' && !store.demo) { S.t = await store.loadAll(); render(); showNudges(); } });
+}
+async function boot() {
+  try {
+    store = CONFIG.supabaseUrl ? await supaStore() : demoStore();
+    const s = await store.session(); if (!s) return renderLogin();
+    S.uid = s.id; S.t = await store.loadAll();
+    if (!me()) return renderWho();
+    start();
+  } catch (e) { console.error(e); $('#app').innerHTML = `<div class="login"><div class="card"><h2>Couldn't start</h2><p class="err">${esc(e.message)}</p></div></div>`; }
+}
+if (CONFIG.supabaseUrl && 'serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
+boot();
+}
+</script>
+</body>
+</html>
