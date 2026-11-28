@@ -70,7 +70,10 @@ label.f{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
 .clocks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:16px}
 .clock{background:rgba(255,255,255,.16);border-radius:16px;padding:10px 12px;backdrop-filter:blur(4px)}
 .clock b{font-family:Fredoka,sans-serif;font-size:28px;font-weight:600;display:block;line-height:1.1;font-variant-numeric:tabular-nums}
-.clock span{font-size:13px;opacity:.92}
+.clock span{font-size:13px;opacity:.92;display:block}
+button.clock{color:#fff;text-align:left;font:inherit;cursor:pointer;width:100%}
+.clock .pl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apart{margin:12px 0 0;font-weight:700;font-size:14px;opacity:.95}
 .lift{margin-top:-48px;position:relative}
 .count{display:flex;gap:16px;align-items:center}
 .count>div:last-child{flex:1}
@@ -184,6 +187,8 @@ const CONFIG = {
   supabaseUrl: 'https://wocfgdlpbbhmhiwvgzgj.supabase.co',          // e.g. 'https://abcdefgh.supabase.co'
   supabaseAnonKey: 'sb_publishable_wQFbzJfSmWRKPrWPCMvECA_WhuMwNp3',      // e.g. 'sb_publishable_...'
   appName: 'Our Hive',
+  // Public key for phone notifications (pairs with the private key inside the "notify" function)
+  vapidPublicKey: 'BI6Z2ReKCOgaOhhxbvJAu1rg5MD5ZiGKk9R955MFOU1mRKc7n4mVrAmuBalfu657mHd1wuDVXwACcMRzgAjbJLQ',
   // The daily question changes at midnight in this time zone (Ontario = 6am in Zurich)
   questionTz: 'America/Toronto',
   people: {
@@ -227,7 +232,7 @@ const NUDGES = {hug:['🤗','Hug','a hug','hugs'],kiss:['😘','Kiss','a kiss','
 const MOODS = [['😊','Happy'],['🥰','Loved'],['🥳','Excited'],['😌','Calm'],['😴','Sleepy'],['🐝','Busy'],['😤','Stressed'],['😔','Down'],['🤒','Unwell'],['🥺','Missing you']];
 const OPEN_WHEN = ['you miss me','you can\'t sleep','you had a bad day','you need a laugh','you\'re stressed about exams','you\'re proud of yourself','it\'s our anniversary','you need a hug'];
 const WELCOME = '__welcome__';
-const TABLES = ['profiles','posts','nudges','answers','comments','letters','events','moods'];
+const TABLES = ['profiles','posts','nudges','answers','comments','letters','events','moods','places'];
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -252,7 +257,15 @@ const me = () => prof(S.uid);
 const myWho = () => me()?.who;
 const partnerWho = () => myWho() === 'him' ? 'her' : 'him';
 const partnerId = () => (S.t.profiles || []).find(p => p.id !== S.uid)?.id;
-const myTz = () => P(myWho()).tz;
+const DEVICE_TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) { return 'UTC'; } })();
+const idOf = who => (S.t.profiles || []).find(p => p.who === who)?.id;
+const placeOf = who => { const id = idOf(who); return id ? (S.t.places || []).filter(p => p.author === id).sort(byNew)[0] : null; };
+const tzOf = who => (who === myWho() && !store.demo) ? DEVICE_TZ : (placeOf(who)?.tz || P(who).tz);
+const cityOf = who => placeOf(who)?.place || P(who).city;
+const myTz = () => tzOf(myWho());
+const kmApart = () => { const a = placeOf('him'), b = placeOf('her'); if (!a?.lat || !b?.lat) return null; const r = Math.PI / 180, dLa = (b.lat - a.lat) * r, dLo = (b.lon - a.lon) * r; const h = Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLo / 2) ** 2; return Math.round(12742 * Math.asin(Math.sqrt(h))); };
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 const todayKey = () => dk(Date.now(), myTz());
 const petOf = who => { const p = P(who).pet; return p[(dayNum(todayKey())) % p.length]; };
 const qday = () => dk(Date.now(), CONFIG.questionTz);
@@ -326,11 +339,12 @@ function seed() {
       {id:uid(), author:H, kind:'call', title:'Call', day: yk, time:'', minutes:75, note:'', created_at: iso(now-25*hr)},
       {id:uid(), author:G, kind:'call', title:'Call', day: keyOf(dayNum(tk) - 3), time:'', minutes:40, note:'', created_at: iso(now-3*864e5)}
     ],
+    places: [{id:uid(), author:H, place:'Zurich, Switzerland', tz:'Europe/Zurich', lat:47.377, lon:8.541, created_at: iso(now-6*864e5)}, {id:uid(), author:G, place:'Sudbury, Canada', tz:'America/Toronto', lat:46.492, lon:-80.993, created_at: iso(now-6*864e5)}],
     moods: [{id:uid(), author:H, emoji:'😴', note:'Long day at the test bench', created_at: iso(now-4*hr)}, {id:uid(), author:G, emoji:'🥰', note:'', created_at: iso(now-1*hr)}]
   }};
 }
 function demoStore() {
-  const KEY = 'our-hive-demo-v2'; let db = null;
+  const KEY = 'our-hive-demo-v3'; let db = null;
   try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
   if (!db || !db.t) db = seed();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} };
@@ -346,6 +360,7 @@ function demoStore() {
     photoUrl: p => p || '',
     onChange() {},
     async setPassword() { throw new Error('This works once the app is live'); },
+    async upsert() {},
     switchUser() { db.as = db.as === 'u-him' ? 'u-her' : 'u-him'; save(); return db.as; },
     reset() { db = seed(); save(); }
   };
@@ -367,6 +382,7 @@ async function supaStore() {
     async loadAll() { const out = {}; await Promise.all(TABLES.map(async t => { out[t] = await api.loadTable(t); })); return out; },
     async insert(t, row) { return ok(await sb.from(t).insert(row).select().single()); },
     async update(t, id, patch) { ok(await sb.from(t).update(patch).eq('id', id)); },
+    async upsert(t, row, onConflict) { ok(await sb.from(t).upsert(row, { onConflict })); },
     async remove(t, id) { ok(await sb.from(t).delete().eq('id', id)); },
     async upload(file) {
       const blob = await compress(file); const path = uid() + '.jpg';
@@ -413,9 +429,10 @@ const comb = '<svg class="comb" viewBox="0 0 200 200" fill="none" stroke="#fff" 
 function heroHtml() {
   const w = myWho(), pw = partnerWho(), h = hourIn(myTz());
   const hi = h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-  const status = who => { const x = hourIn(P(who).tz); return x < 7 ? 'probably asleep' : x < 10 ? 'just waking up' : x < 12 ? 'morning' : x < 17 ? 'afternoon' : x < 22 ? 'evening' : 'winding down'; };
-  const clock = who => `<div class="clock"><span>${esc(who === w ? 'You' : P(who).name)} · ${esc(P(who).city)}</span><b>${tm(Date.now(), P(who).tz)}</b><span>${status(who)}</span></div>`;
-  return `<header class="hero">${comb}<div class="inner"><h1>${hi}, ${esc(petOf(w))}</h1><div class="clocks">${clock(w)}${clock(pw)}</div></div></header>`;
+  const status = who => { const x = hourIn(tzOf(who)); return x < 7 ? 'probably asleep' : x < 10 ? 'just waking up' : x < 12 ? 'morning' : x < 17 ? 'afternoon' : x < 22 ? 'evening' : 'winding down'; };
+  const clock = who => { const pl = placeOf(who); return `<${who === w ? 'button data-act="place" aria-label="Update where you are"' : 'div'} class="clock"><span class="pl">${esc(who === w ? 'You' : P(who).name)} · ${esc(cityOf(who))}</span><b>${tm(Date.now(), tzOf(who))}</b><span>${status(who)}${who === w ? ' · <u>update</u>' : pl ? ' · ' + ago(pl.created_at) : ''}</span></${who === w ? 'button' : 'div'}>`; };
+  const km = kmApart();
+  return `<header class="hero">${comb}<div class="inner"><h1>${hi}, ${esc(petOf(w))}</h1><div class="clocks">${clock(w)}${clock(pw)}</div>${km != null ? `<p class="apart">${km < 30 ? 'Together right now 💙💚' : km.toLocaleString('en-GB') + ' km apart, but not for long'}</p>` : ''}</div></header>`;
 }
 function thumbHtml(p) {
   const c = whoOf(p.author);
@@ -428,7 +445,7 @@ function viewToday() {
   const myM = latestMood(S.uid), pM = pid && latestMood(pid);
   const posts = (S.t.posts || []).filter(p => dk(p.created_at, myTz()) === tk).sort(byNew);
   const q = qday(), myA = S.t.answers.find(a => a.qday === q && mine(a)), pA = S.t.answers.find(a => a.qday === q && !mine(a));
-  return heroHtml() + `<div class="wrap lift">${welcomeCard()}
+  return heroHtml() + `<div class="wrap lift">${welcomeCard()}${travelCard()}${pushCard()}
   <section class="card">${v ? `<div class="count"><div class="big" style="font-size:${String(days).length > 3 ? 36 : String(days).length > 2 ? 46 : 56}px">${days}</div><div><h3>${days === 0 ? 'Today\'s the day!' : plural(days, 'day', 'days') + ' until we\'re together'}</h3><div class="muted small">${esc(v.title || 'Next visit')} · ${prettyDay(v.day)}</div></div></div>`
     : `<div class="row between"><div><h3>When's the next visit?</h3><div class="muted small">Add it and we'll count down together</div></div><button class="btn sm" data-act="add-visit">Set date</button></div>`}</section>
   <section class="card"><div class="row between"><h3>Send some love</h3><span class="muted tiny">to ${esc(petOf(pw))}</span></div><div class="nudges" style="margin-top:12px">${Object.entries(NUDGES).map(([k, n]) => `<button class="nudge" data-act="nudge" data-k="${k}"><i>${n[0]}</i>${n[1]}</button>`).join('')}</div></section>
@@ -441,6 +458,37 @@ function viewToday() {
   ${posts.length ? `<div class="grid3" style="margin-top:12px">${posts.map(thumbHtml).join('')}</div>` : `<div class="empty">Nothing yet today. Share your breakfast, an outfit, or just say hi!</div>`}</section>
   ${store.demo ? '' : `<div class="row" style="justify-content:center"><button class="btn ghost sm" data-act="change-pw">Change password</button><button class="btn ghost sm" data-act="signout">Sign out</button></div>`}
   </div>`;
+}
+function travelCard() {
+  if (store.demo) return '';
+  const set = placeOf(myWho())?.tz || P(myWho()).tz;
+  if (set === DEVICE_TZ || lsGet('hive-tz-ok') === DEVICE_TZ) return '';
+  return `<section class="card" style="background:var(--blue-soft)"><h3>Travelling? ✈️</h3><p class="small muted" style="margin:4px 0 10px">Your phone is on ${esc(DEVICE_TZ.split('/').pop().replace(/_/g, ' '))} time. Let ${esc(petOf(partnerWho()))} know where you are?</p><div class="row"><button class="btn sm" data-act="place">Update where I am</button><button class="btn ghost sm" data-act="tz-ok">Not now</button></div></section>`;
+}
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = () => window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone === true;
+const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+function pushCard() {
+  if (S.pushOn || lsGet('hive-push-dismiss')) return '';
+  const pn = esc(petOf(partnerWho()));
+  const card = (t, b, btn) => `<section class="card" style="background:var(--green-soft)"><h3>${t}</h3><p class="small muted" style="margin:4px 0 10px">${b}</p><div class="row">${btn || ''}<button class="btn ghost sm" data-act="push-later">Not now</button></div></section>`;
+  if (!store.demo && isIOS && !standalone()) return card('Get notified 🔔', 'To get notifications on iPhone, first add Our Hive to your Home Screen: tap Share, then "Add to Home Screen". Then open it from the new icon.');
+  if (!store.demo && !pushSupported()) return '';
+  if (!store.demo && Notification.permission === 'denied') return card('Notifications are blocked', 'Turn them on for Our Hive in your phone\'s settings (or the browser\'s site settings), then reopen the app.');
+  return card('Turn on notifications 🔔', `Get a buzz when ${pn} sends a hug, posts their day or writes you a letter.`, '<button class="btn sm" data-act="push-on">Turn on</button>');
+}
+const b64uToBytes = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
+async function enablePush(ask) {
+  if (ask) { const perm = await Notification.requestPermission(); if (perm !== 'granted') { render(); throw new Error(perm === 'denied' ? 'Notifications were blocked' : 'Notifications not turned on'); } }
+  if (Notification.permission !== 'granted') return false;
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToBytes(CONFIG.vapidPublicKey) });
+  const j = sub.toJSON();
+  await store.upsert('push_subs', { author: S.uid, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }, 'endpoint');
+  S.pushOn = true;
+  if (ask) reg.showNotification('Notifications are on 💙💚', { body: `You'll hear from ${petOf(partnerWho())} here.`, icon: 'icon-192.png' });
+  return true;
 }
 function welcomeCard() {
   const w = welcomeBy(S.uid), joined = !!partnerId(), pw = partnerWho(), she = pw === 'her' ? 'she' : 'he';
@@ -460,8 +508,8 @@ function maybeWelcome() {
   if (!w) return false; $('#layer').innerHTML = welcomeHtml(w, false); return true;
 }
 function postHtml(p) {
-  const c = whoOf(p.author), tz = P(c).tz;
-  const t = c === myWho() ? tm(p.created_at, myTz()) : `${tm(p.created_at, tz)} ${c === 'her' ? 'her' : 'his'} time · ${tm(p.created_at, myTz())} yours`;
+  const c = whoOf(p.author), tz = p.tz || P(c).tz;
+  const t = tz === myTz() ? tm(p.created_at, tz) : c === myWho() ? `${tm(p.created_at, tz)} where you were · ${tm(p.created_at, myTz())} here` : `${tm(p.created_at, tz)} ${c === 'her' ? 'her' : 'his'} time · ${tm(p.created_at, myTz())} yours`;
   return `<article class="post ${c} ${p.photo ? '' : 'text'}">${p.photo ? `<img src="${esc(store.photoUrl(p.photo))}" alt="${esc(p.caption)}" loading="lazy" data-act="zoom" data-src="${esc(store.photoUrl(p.photo))}">` : `<p class="cap">${esc(p.caption)}</p>`}
   <div class="meta"><div class="row between"><span class="row" style="gap:8px"><span class="dot"></span><b>${esc(P(c).name)}</b><span class="tag">${esc(KLBL[p.kind] || 'Post')}</span></span>${mine(p) ? `<button class="tiny muted" data-act="del-post" data-id="${esc(p.id)}" style="min-height:32px">Delete</button>` : ''}</div>
   ${p.photo && p.caption ? `<p class="cap">${esc(p.caption)}</p>` : ''}<div class="tiny muted" style="margin-top:6px">${esc(t)}</div></div></article>`;
@@ -526,6 +574,7 @@ function viewRecap() {
   const qd = [...new Set(S.t.answers.filter(a => a.qday.slice(0, 7) === M).map(a => a.qday))].filter(d => S.t.answers.filter(a => a.qday === d).length >= 2);
   const moodTop = id => { const c = {}; S.t.moods.filter(m => m.author === id && inM(m)).forEach(m => c[m.emoji] = (c[m.emoji] || 0) + 1); return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]).join(' ') || '·'; };
   const pc = who => posts.filter(p => whoOf(p.author) === who).length;
+  const plc = (S.t.places || []).filter(inM).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
   const [y, m] = M.split('-').map(Number);
   return `<div class="wrap" style="padding-top:calc(16px + env(safe-area-inset-top))"><div class="row between"><button class="btn ghost sm" data-act="go-feed">‹ Feed</button><div class="row"><button class="btn ghost sm" data-act="rc-m" data-d="-1" aria-label="Previous month">‹</button><button class="btn ghost sm" data-act="rc-m" data-d="1" aria-label="Next month">›</button></div></div>
   <h1 style="margin-top:14px">Our ${new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString('en-GB', {timeZone:'UTC', month:'long'})}</h1>
@@ -533,7 +582,8 @@ function viewRecap() {
   <div class="stats"><div class="stat him"><b style="color:var(--c)">${pc('him')}</b><span class="small">posts from ${esc(P('him').name)}</span></div><div class="stat her"><b style="color:var(--c)">${pc('her')}</b><span class="small">posts from ${esc(P('her').name)}</span></div>
   <div class="stat"><b>${nud.filter(n => n.kind === 'hug').length}</b><span class="small">hugs sent</span></div><div class="stat"><b>${nud.filter(n => n.kind === 'kiss').length}</b><span class="small">kisses sent</span></div>
   <div class="stat"><b>${calls.length}</b><span class="small">calls · ${Math.round(calls.reduce((s, c) => s + (+c.minutes || 0), 0) / 6) / 10} h total</span></div><div class="stat"><b>${dates.length}</b><span class="small">dates</span></div>
-  <div class="stat"><b>${qd.length}</b><span class="small">questions answered together</span></div><div class="stat"><b style="font-size:26px">${moodTop(S.uid)}</b><span class="small">your top moods</span></div></div></div>`;
+  <div class="stat"><b>${qd.length}</b><span class="small">questions answered together</span></div><div class="stat"><b style="font-size:26px">${moodTop(S.uid)}</b><span class="small">your top moods</span></div></div>
+  ${plc.length ? `<section class="card"><h3>Where we were</h3>${plc.map(x => `<div class="row ${whoOf(x.author)}" style="padding:6px 0;gap:8px"><span class="dot"></span><b>${esc(P(whoOf(x.author)).name)}</b><span>${esc(x.place)}</span><span class="tiny muted" style="margin-left:auto">${prettyDay(dk(x.created_at, myTz()), {day:'numeric', month:'short'})}</span></div>`).join('')}</section>` : ''}</div>`;
 }
 const VIEWS = { today: viewToday, feed: viewFeed, ask: viewAsk, letters: viewLetters, cal: viewCal, recap: viewRecap };
 function render() {
@@ -620,6 +670,22 @@ const A = {
   'del-letter': el => { if (el.dataset.sure) { closeSheet(); act(async () => { await store.remove('letters', el.dataset.id); S.t.letters = S.t.letters.filter(p => p.id !== el.dataset.id); render(); }, 'Deleted'); } else { el.dataset.sure = 1; el.textContent = 'Tap again to delete'; } },
   switch: async () => { S.uid = store.switchUser(); S.t = await store.loadAll(); closeSheet(); render(); if (!maybeWelcome()) showNudges(); },
   reset: async () => { store.reset(); S.uid = (await store.session()).id; S.t = await store.loadAll(); render(); toast('Preview reset'); },
+  place: () => { const pl = placeOf(myWho()); sheet(`<h2>Where are you?</h2><form data-form="place"><label class="f" for="pp">City or place</label><input id="pp" type="text" name="place" required maxlength="80" placeholder="e.g. Zurich, Switzerland" value="${esc(pl?.place || '')}"><input type="hidden" name="lat"><input type="hidden" name="lon">
+    <button type="button" class="btn ghost" style="width:100%;margin-top:10px" data-act="geo">📍 Use my current location</button>
+    <p class="tiny muted">Your clock will use ${esc(DEVICE_TZ.replace(/_/g, ' '))} time (from your phone). Only the city is shown, never your exact spot.</p><button class="btn" style="width:100%">Save</button></form>`); },
+  geo: el => {
+    const f = el.form; if (!navigator.geolocation) return toast('Location isn\'t available here. Type it in instead');
+    el.disabled = true; el.textContent = 'Finding you…';
+    navigator.geolocation.getCurrentPosition(async pos => {
+      const { latitude: la, longitude: lo } = pos.coords; f.lat.value = la.toFixed(3); f.lon.value = lo.toFixed(3);
+      try { const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la}&longitude=${lo}&localityLanguage=en`).then(x => x.json()); const c = r.city || r.locality || r.principalSubdivision; f.place.value = [c, r.countryName].filter(Boolean).join(', ') || f.place.value; }
+      catch (e) { toast('Got your location. Type the city name'); }
+      el.disabled = false; el.textContent = '📍 Location found';
+    }, () => { el.disabled = false; el.textContent = '📍 Use my current location'; toast('Couldn\'t get your location. Type it in instead'); }, { timeout: 15000, maximumAge: 600000 });
+  },
+  'tz-ok': () => { lsSet('hive-tz-ok', DEVICE_TZ); render(); },
+  'push-later': () => { lsSet('hive-push-dismiss', '1'); render(); },
+  'push-on': () => { if (store.demo) return toast('Notifications work once the app is live'); act(async () => { await enablePush(true); render(); }, 'Notifications on 🔔'); },
   'write-welcome': () => { const w = welcomeBy(S.uid); sheet(`<h2>Welcome note for ${esc(petOf(partnerWho()))}</h2><p class="tiny muted">Shown once, full screen, the first time ${esc(P(partnerWho()).name)} opens the app. Make it yours!</p><form data-form="welcome"><textarea name="body" required style="min-height:280px">${esc(w ? w.body : welcomeDraft())}</textarea><button class="btn" style="width:100%;margin-top:12px">Save note</button></form>`); },
   'preview-welcome': () => { const w = welcomeBy(S.uid); if (w) $('#layer').innerHTML = welcomeHtml(w, true); },
   'close-welcome': el => {
@@ -635,8 +701,12 @@ const F = {
     const caption = f.caption.value.trim(), kind = f.kind.value;
     if (!S.draftFile && !caption) return toast('Add a photo or a message');
     btn.disabled = true; btn.textContent = 'Posting…';
-    await act(async () => { const photo = S.draftFile ? await store.upload(S.draftFile) : null; await ins('posts', { kind, caption, photo }); closeSheet(); }, 'Shared 💙💚');
+    await act(async () => { const photo = S.draftFile ? await store.upload(S.draftFile) : null; await ins('posts', { kind, caption, photo, tz: myTz() }); closeSheet(); }, 'Shared 💙💚');
     btn.disabled = false; btn.textContent = 'Post it';
+  },
+  async place(f) {
+    const place = f.place.value.trim(); if (!place) return;
+    await act(async () => { await ins('places', { place, tz: store.demo ? tzOf(myWho()) : DEVICE_TZ, lat: f.lat.value ? +f.lat.value : null, lon: f.lon.value ? +f.lon.value : null }); lsSet('hive-tz-ok', ''); closeSheet(); render(); }, `Updated: you're in ${place}`);
   },
   async welcome(f) { const body = f.body.value, w = welcomeBy(S.uid); await act(async () => { if (w) { await store.update('letters', w.id, { body }); w.body = body; } else await ins('letters', { title: WELCOME, body, opened_at: null }); closeSheet(); render(); }, 'Welcome note saved 💌'); },
   async pw(f) { if (f.pw.value !== f.pw2.value) return toast('Passwords don\'t match'); await act(async () => { await store.setPassword(f.pw.value); closeSheet(); }, 'Password changed'); },
@@ -680,6 +750,8 @@ function start() {
   let pend = new Set(), h;
   store.onChange(t => { pend.add(t); clearTimeout(h); h = setTimeout(async () => { const ts = [...pend]; pend.clear(); for (const x of ts) if (TABLES.includes(x)) S.t[x] = await store.loadTable(x); render(); showNudges(); }, 300); });
   setInterval(() => { if (!$('#layer').innerHTML && S.route === 'today') render(); }, 60000);
+  if (!store.demo && pushSupported() && Notification.permission === 'granted') enablePush(false).then(() => render()).catch(console.error);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data?.go) location.hash = e.data.go; });
   document.addEventListener('visibilitychange', async () => { if (document.visibilityState === 'visible' && !store.demo) { S.t = await store.loadAll(); render(); showNudges(); } });
 }
 async function boot() {
