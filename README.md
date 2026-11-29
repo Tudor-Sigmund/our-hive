@@ -137,6 +137,27 @@ at the bottom of the Today screen.
 
 ---
 
+## Update 3: reactions, comments, notes, smarter + button, 12-hour clock
+
+**What's new**
+- 😍 **Reactions:** hold any post (or tap the little ☺+ button) for a quick bar with your most-used emojis first; **＋** opens the full set. Tap a reaction chip to add or remove yours.
+- 💬 **Comments** on every post. The last two show in the feed; tap 💬 for the whole thread.
+- 📝 **Notes:** a shared, Keep-style board (new **Notes** tab). Text notes or checklists, colours, pinning and search. Either of you can edit anything; it saves as you type.
+- ➕ The **+ button fits the page:** a post on Today/Feed, a letter on Letters, an event on Calendar, a note on Notes (hidden on Question).
+- 🕐 **12h / 24h switch** at the top right of the Today screen. It changes every time shown in the app (saved per phone).
+- 🔔 New notifications for reactions on your posts, comments, and new notes.
+
+**Setup (about 5 minutes)**
+1. **GitHub:** upload the new **`index.html`** (and this README) → *Commit changes*.
+2. **Supabase → SQL Editor → New query:** paste all of **`update-3.sql`** → **Run**.
+3. **Supabase → Edge Functions → notify → Code:** replace everything with the new **`notify-function.ts`** → **Deploy**.
+   Afterwards, check under **Details** that *Verify JWT with legacy secret* is still **off**.
+4. Close and reopen the app on both phones to pick up the update.
+
+⚠️ As before, `update-3.sql` and `notify-function.ts` contain private keys. Keep them off GitHub.
+
+---
+
 ## Changing things
 
 Everything personal is in `CONFIG` at the top of the script in `index.html`:

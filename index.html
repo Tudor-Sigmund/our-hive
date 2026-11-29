@@ -137,8 +137,8 @@ details.past summary{cursor:pointer;font-weight:700;list-style-position:outside;
 
 /* nav, fab, sheets */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
-nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;font-size:12px;font-weight:700;color:var(--muted);text-decoration:none;min-height:56px}
+nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;font-size:11px;white-space:nowrap;font-weight:700;color:var(--muted);text-decoration:none;min-height:56px}
 nav.tabs a.on{color:var(--ink)}nav.tabs a.on svg{stroke:url(#g)}
 nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .fab{position:fixed;z-index:21;right:max(16px,calc(50% - 264px));bottom:calc(74px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;background:var(--grad);color:#fff;box-shadow:0 8px 24px rgba(30,110,120,.45);display:flex;align-items:center;justify-content:center}
@@ -172,6 +172,52 @@ nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2
 .welcome svg.big{width:110px;height:auto;animation:pop .7s ease-out}
 .tour{list-style:none;padding:0;margin:20px 0;text-align:left;display:grid;gap:8px}
 .tour li{background:rgba(255,255,255,.16);border-radius:14px;padding:10px 14px;font-weight:700}
+/* reactions + comments */
+.post{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.post img{-webkit-touch-callout:none}
+.rx{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 12px}
+.rx button{min-height:34px;padding:2px 10px;border-radius:999px;background:var(--card2);border:1.5px solid var(--line);font-size:15px;font-weight:800;display:inline-flex;align-items:center;gap:4px}
+.rx button.mine{border-color:var(--c);background:var(--cs)}
+.rx .add,.rx .cm{color:var(--muted)}
+.rx .add svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.cmts{padding:0 16px 14px;display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px;margin:0}
+.cmt{font-size:15px;line-height:1.4;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.cmt b{color:var(--c)}
+.cmt .tiny{margin-left:4px}
+.more{color:var(--muted);font-weight:700;font-size:14px;text-align:left;min-height:32px}
+#pop .picker{position:fixed;z-index:55;background:var(--card);border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.28);padding:5px;display:flex;gap:0;animation:pop .18s ease-out}
+#pop .picker button{width:46px;height:46px;font-size:27px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+#pop .picker button:hover,#pop .picker button:focus-visible{background:var(--card2)}
+#pop .picker .plus{font-size:24px;color:var(--muted);font-weight:800}
+.emojigrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;margin-bottom:12px}
+.emojigrid button{font-size:27px;aspect-ratio:1;border-radius:10px}
+.emojigrid button:hover{background:var(--card2)}
+.egh{font-weight:800;font-size:13px;color:var(--muted);margin:10px 0 4px}
+/* notes */
+:root{--n-plain:var(--card);--n-mint:light-dark(#d8f3e3,#173a29);--n-sky:light-dark(#dbeafd,#16304d);--n-honey:light-dark(#fdf0cf,#3a2f12);--n-blush:light-dark(#fde2e4,#4a2026);--n-lilac:light-dark(#ece3fb,#2f2545);--n-sand:light-dark(#f1e9dc,#3a3226)}
+.notes{columns:2;column-gap:10px}
+.note{break-inside:avoid;display:block;width:100%;text-align:left;border-radius:16px;padding:12px 14px;margin:0 0 10px;background:var(--nc,var(--card));border:1.5px solid var(--line);color:var(--ink);box-shadow:var(--shadow)}
+.note h4{font-family:Fredoka,sans-serif;font-weight:600;font-size:17px;margin:0 0 4px;overflow-wrap:anywhere}
+.note p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:9;-webkit-box-orient:vertical;overflow:hidden;font-size:15px}
+.note ul{list-style:none;margin:0;padding:0;font-size:15px;display:grid;gap:2px}
+.note li{overflow-wrap:anywhere}.note li.done{text-decoration:line-through;color:var(--muted)}
+.note .by{font-size:12px;color:var(--muted);margin-top:8px}
+.secth{font-weight:800;font-size:13px;color:var(--muted);margin:14px 2px 8px}
+.ned input.t{font-family:Fredoka,sans-serif;font-size:22px;font-weight:600;border:0;background:transparent;padding:6px 0}
+.ned textarea{border:0;background:transparent;min-height:220px;padding:6px 0;font-size:17px}
+.ned input.t:focus,.ned textarea:focus,.ci input[type=text]:focus{outline:none}
+.ci{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+.ci input[type=text]{border:0;background:transparent;padding:10px 0;flex:1;font-size:17px}
+.ci input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--green)}
+.ci .x{color:var(--muted);min-height:40px;min-width:36px;font-size:20px}
+.ci.done input[type=text]{text-decoration:line-through;color:var(--muted)}
+.ntools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.sw2{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:var(--nc)}
+.sw2.on{border:3px solid var(--ink)}
+/* 12h toggle */
+.fmt{position:absolute;top:2px;right:0;background:rgba(255,255,255,.22);color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:800;min-height:32px}
+.hero h1{padding-right:64px}
+.clock b small{font-size:15px;margin-left:4px;font-weight:600}
 @keyframes up{from{transform:translateY(100%)}}@keyframes fade{from{opacity:0}}
 @keyframes float{0%{transform:translate(0,0) scale(.6);opacity:1}100%{transform:translate(var(--dx),-260px) scale(1.3);opacity:0}}
 @keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
@@ -182,6 +228,7 @@ nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f7de1"/><stop offset="1" stop-color="#2aa86a"/></linearGradient></defs></svg>
 <div id="app"><div class="login"><h1 style="color:#fff">Our Hive</h1></div></div>
 <div id="layer"></div>
+<div id="pop"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 {
@@ -237,14 +284,15 @@ const NUDGES = {hug:['🤗','Hug','a hug','hugs'],kiss:['😘','Kiss','a kiss','
 const MOODS = [['😊','Happy'],['🥰','Loved'],['🥳','Excited'],['😌','Calm'],['😴','Sleepy'],['🐝','Busy'],['😤','Stressed'],['😔','Down'],['🤒','Unwell'],['🥺','Missing you']];
 const OPEN_WHEN = ['you miss me','you can\'t sleep','you had a bad day','you need a laugh','you\'re stressed about exams','you\'re proud of yourself','it\'s our anniversary','you need a hug'];
 const WELCOME = '__welcome__';
-const TABLES = ['profiles','posts','nudges','answers','comments','letters','events','moods','places'];
+const TABLES = ['profiles','posts','nudges','answers','comments','letters','events','moods','places','reactions','post_comments','notes'];
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id' + Math.random().toString(36).slice(2) + Date.now());
 const dk = (d, tz) => new Intl.DateTimeFormat('en-CA', {timeZone: tz, year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date(d));
-const tm = (d, tz) => new Intl.DateTimeFormat('en-GB', {timeZone: tz, hour:'2-digit', minute:'2-digit'}).format(new Date(d));
+const tm = (d, tz) => S.h12 ? new Intl.DateTimeFormat('en-US', {timeZone: tz, hour:'numeric', minute:'2-digit', hour12:true}).format(new Date(d)).replace(/\u202f/g, ' ') : new Intl.DateTimeFormat('en-GB', {timeZone: tz, hour:'2-digit', minute:'2-digit'}).format(new Date(d));
+const fmtHM = hm => { if (!hm || !S.h12) return hm || ''; const [h, m] = hm.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
 const hourIn = tz => +new Intl.DateTimeFormat('en-GB', {timeZone: tz, hour:'numeric', hourCycle:'h23'}).format(new Date());
 const dayNum = k => Date.UTC(+k.slice(0,4), +k.slice(5,7)-1, +k.slice(8,10)) / 864e5;
 const keyOf = n => new Date(n * 864e5).toISOString().slice(0,10);
@@ -252,7 +300,7 @@ const prettyDay = (k, o = {weekday:'long', day:'numeric', month:'long'}) => new 
 const ago = d => { const m = Math.round((Date.now() - new Date(d)) / 6e4); if (m < 1) return 'just now'; if (m < 60) return m + ' min ago'; const h = Math.round(m/60); if (h < 24) return h + ' h ago'; const dd = Math.round(h/24); return dd + (dd === 1 ? ' day ago' : ' days ago'); };
 const plural = (n, a, b) => n === 1 ? a : b;
 
-const S = { route: 'today', feedFilter: 'all', calSel: null, calMonth: null, recapMonth: null, letterTab: 'forme', t: {} };
+const S = { h12: (() => { try { return localStorage.getItem('hive-12h') === '1'; } catch (e) { return false; } })(), route: 'today', feedFilter: 'all', calSel: null, calMonth: null, recapMonth: null, letterTab: 'forme', t: {} };
 let store;
 
 const prof = id => (S.t.profiles || []).find(p => p.id === id);
@@ -318,7 +366,7 @@ function seed() {
   const H = 'u-him', G = 'u-her', now = Date.now(), hr = 36e5;
   const iso = ms => new Date(ms).toISOString();
   const tk = dk(now, 'Europe/Zurich'), yk = keyOf(dayNum(tk) - 1), qk = dk(now, 'America/Toronto'), qy = keyOf(dayNum(qk) - 1);
-  return { as: H, t: {
+  const db = { as: H, t: {
     profiles: [{id:H, who:'him', created_at: iso(now-90*864e5)}, {id:G, who:'her', created_at: iso(now-90*864e5)}],
     posts: [
       {id:uid(), author:G, kind:'breakfast', caption:'Oatmeal with blueberries before my shift 🫐', photo: art('#7dd3a8','#2aa86a','bowl'), created_at: iso(now-30*hr)},
@@ -350,9 +398,19 @@ function seed() {
     places: [{id:uid(), author:H, place:'Zurich, Switzerland', tz:'Europe/Zurich', lat:47.377, lon:8.541, created_at: iso(now-6*864e5)}, {id:uid(), author:G, place:'Sudbury, Canada', tz:'America/Toronto', lat:46.492, lon:-80.993, created_at: iso(now-6*864e5)}],
     moods: [{id:uid(), author:H, emoji:'😴', note:'Long day at the test bench', created_at: iso(now-4*hr)}, {id:uid(), author:G, emoji:'🥰', note:'', created_at: iso(now-1*hr)}]
   }};
+  const ps = db.t.posts;
+  db.t.reactions = [{id:uid(), author:H, post_id:ps[0].id, emoji:'😍', created_at: iso(now-29*hr)}, {id:uid(), author:G, post_id:ps[1].id, emoji:'🥺', created_at: iso(now-26*hr)}, {id:uid(), author:H, post_id:ps[5].id, emoji:'🔥', created_at: iso(now-0.5*hr)}, {id:uid(), author:H, post_id:ps[5].id, emoji:'💚', created_at: iso(now-0.5*hr)}];
+  db.t.post_comments = [{id:uid(), author:H, post_id:ps[2].id, body:'Okay that view is unreal', created_at: iso(now-19*hr)}, {id:uid(), author:G, post_id:ps[2].id, body:'Come see it in person 😌', created_at: iso(now-18*hr)}, {id:uid(), author:H, post_id:ps[5].id, body:'Cutest busy bee', created_at: iso(now-0.4*hr)}];
+  db.t.notes = [
+    {id:uid(), author:G, title:'Movies to watch', body:'', items:[{t:'Past Lives',done:true},{t:'About Time',done:false},{t:'Spirited Away',done:false},{t:'La La Land (again)',done:false}], color:'sky', pinned:true, updated_by:G, updated_at: iso(now-3*hr), created_at: iso(now-20*864e5)},
+    {id:uid(), author:H, title:'Date ideas', body:'Cook the same recipe over video call\nStargazing at the lake\nThrift store outfit challenge\nFondue night when you visit Zurich', items:null, color:'honey', pinned:true, updated_by:H, updated_at: iso(now-26*hr), created_at: iso(now-30*864e5)},
+    {id:uid(), author:G, title:'Christmas gift ideas 🤫', body:'', items:[{t:'Cozy socks',done:false},{t:'Photo book of us',done:false}], color:'blush', pinned:false, updated_by:G, updated_at: iso(now-50*hr), created_at: iso(now-6*864e5)},
+    {id:uid(), author:H, title:'Places to go together', body:'Lauterbrunnen, Lake Como, Montréal, Banff', items:null, color:'mint', pinned:false, updated_by:G, updated_at: iso(now-4*864e5), created_at: iso(now-15*864e5)}
+  ];
+  return db;
 }
 function demoStore() {
-  const KEY = 'our-hive-demo-v3'; let db = null;
+  const KEY = 'our-hive-demo-v4'; let db = null;
   try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
   if (!db || !db.t) db = seed();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} };
@@ -428,6 +486,7 @@ const IC = {
   ask: '<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.5-1.2A9 9 0 1 0 12 3z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.6v.4"/><path d="M12 17.2h.01"/></svg>',
   letters: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
   cal: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>',
+  notes: '<svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8.5 12h7M8.5 16h5"/></svg>',
   plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'
 };
 const envelope = (c, open) => `<svg width="52" height="40" viewBox="0 0 52 40"><rect x="1" y="5" width="50" height="34" rx="5" fill="${c}" opacity=".18" stroke="${c}" stroke-width="2"/>${open ? `<path d="M2 8l24-7 24 7" fill="none" stroke="${c}" stroke-width="2"/>` : `<path d="M2 8l24 16L50 8" fill="none" stroke="${c}" stroke-width="2"/><path d="M26 30c-3-2-6-4-6-7a3 3 0 0 1 6-1 3 3 0 0 1 6 1c0 3-3 5-6 7z" fill="${c}"/>`}</svg>`;
@@ -438,9 +497,9 @@ function heroHtml() {
   const w = myWho(), pw = partnerWho(), h = hourIn(myTz());
   const hi = h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
   const status = who => { const x = hourIn(tzOf(who)); return x < 7 ? 'probably asleep' : x < 10 ? 'just waking up' : x < 12 ? 'morning' : x < 17 ? 'afternoon' : x < 22 ? 'evening' : 'winding down'; };
-  const clock = who => { const pl = placeOf(who); return `<${who === w ? 'button data-act="place" aria-label="Update where you are"' : 'div'} class="clock"><span class="pl">${esc(who === w ? 'You' : P(who).name)} · ${esc(cityOf(who))}</span><b>${tm(Date.now(), tzOf(who))}</b><span>${status(who)}${who === w ? ' · <u>update</u>' : pl ? ' · ' + ago(pl.created_at) : ''}</span></${who === w ? 'button' : 'div'}>`; };
+  const clock = who => { const pl = placeOf(who); return `<${who === w ? 'button data-act="place" aria-label="Update where you are"' : 'div'} class="clock"><span class="pl">${esc(who === w ? 'You' : P(who).name)} · ${esc(cityOf(who))}</span><b>${(() => { const t = tm(Date.now(), tzOf(who)), m = t.match(/^(.*?)\s?(AM|PM)$/); return m ? `${m[1]}<small>${m[2]}</small>` : t; })()}</b><span>${status(who)}${who === w ? ' · <u>update</u>' : pl ? ' · ' + ago(pl.created_at) : ''}</span></${who === w ? 'button' : 'div'}>`; };
   const km = kmApart();
-  return `<header class="hero">${comb}<div class="inner"><h1>${hi}, ${esc(petOf(w))}</h1><div class="clocks">${clock(w)}${clock(pw)}</div>${km != null ? `<p class="apart">${km < 30 ? 'Together right now 💙💚' : km.toLocaleString('en-GB') + ' km apart, but not for long'}</p>` : ''}</div></header>`;
+  return `<header class="hero">${comb}<div class="inner"><button class="fmt" data-act="h12" aria-label="Switch between 12 and 24 hour clock">${S.h12 ? '12h' : '24h'}</button><h1>${hi}, ${esc(petOf(w))}</h1><div class="clocks">${clock(w)}${clock(pw)}</div>${km != null ? `<p class="apart">${km < 30 ? 'Together right now 💙💚' : km.toLocaleString('en-GB') + ' km apart, but not for long'}</p>` : ''}</div></header>`;
 }
 function thumbHtml(p) {
   const c = whoOf(p.author);
@@ -509,19 +568,62 @@ function welcomeHtml(l, preview) {
   const from = P(whoOf(l.author)).name;
   return `<div class="welcome" role="dialog" aria-modal="true"><div class="in">${envelope('#ffffff', true).replace('<svg ', '<svg class="big" ')}<h1>Welcome to ${esc(CONFIG.appName)}, ${esc(P(whoOf(l.author) === 'him' ? 'her' : 'him').pet[0])}</h1>
   <div class="letter">${esc(l.body)}</div>
-  <ul class="tour"><li>Tap + to share your breakfast, outfit or a little moment</li><li>Send hugs and kisses from the Today screen</li><li>Answer the daily question. Answers unlock once you've both replied</li><li>Check Letters: there are notes in there for when you need them</li></ul>
+  <ul class="tour"><li>Tap + to share your breakfast, outfit or a little moment</li><li>Send hugs and kisses from the Today screen</li><li>Answer the daily question. Answers unlock once you've both replied</li><li>Check Letters: there are notes in there for when you need them</li><li>Hold a post to react, and keep shared lists in Notes</li></ul>
   <button class="btn honey" style="min-width:220px" data-act="close-welcome" data-id="${esc(l.id)}" ${preview ? 'data-preview="1"' : ''}>${preview ? 'Close preview' : 'Open our hive 💙💚'}</button><p class="tiny" style="opacity:.85">From ${esc(from)}</p></div></div>`;
 }
 function maybeWelcome() {
   const w = (S.t.letters || []).find(l => l.title === WELCOME && !mine(l) && !l.opened_at);
   if (!w) return false; $('#layer').innerHTML = welcomeHtml(w, false); return true;
 }
-function postHtml(p) {
+const DEFAULT_RX = ['❤️','😍','😂','🥺','🔥','👏'];
+const EMOJI_SETS = [
+  ['Love', '❤️ 🧡 💛 💚 💙 💜 🤍 💕 💞 💓 💗 💖 💘 💝 😍 🥰 😘 😻 💋 🫶'],
+  ['Faces', '😂 🤣 😊 😄 😁 😆 🥹 🥺 😭 😢 😮 😯 😱 🤩 😎 🤗 🤭 😏 😴 😋 😜 🤪 🙃 😅 😬 🙄 😤 🤯 😇 🥳'],
+  ['Hands', '👏 🙌 👍 👎 👌 🤞 🙏 💪 👋 🤝 ✌️ 🫡'],
+  ['Food', '☕ 🍵 🥐 🥞 🍳 🥗 🍕 🍔 🍣 🍜 🍝 🌮 🍰 🧁 🍫 🍓 🍑 🥑 🍷 🍹'],
+  ['Things', '🔥 ✨ 🌟 💯 🎉 🎈 🌸 🌷 🌻 🌈 ☀️ 🌙 ❄️ 🌊 🐝 🍯 🐶 🐱 ✈️ 🏔️ 📸 🎶 💤 👀']
+];
+const myFreqRx = () => { const c = {}; (S.t.reactions || []).filter(mine).forEach(r => c[r.emoji] = (c[r.emoji] || 0) + 1); const top = Object.entries(c).sort((a, b) => b[1] - a[1]).map(x => x[0]); return [...new Set([...top, ...DEFAULT_RX])].slice(0, 6); };
+const SVG_RXADD = '<svg viewBox="0 0 24 24"><circle cx="11" cy="12" r="8"/><path d="M8 14.5c1.6 1.8 4.4 1.8 6 0M8.5 10h.01M13.5 10h.01M19 3v5M16.5 5.5h5"/></svg>';
+function rxHtml(p) {
+  const rs = (S.t.reactions || []).filter(r => r.post_id === p.id), g = {};
+  rs.forEach(r => { (g[r.emoji] = g[r.emoji] || { n: 0, mine: false, who: [] }); g[r.emoji].n++; if (mine(r)) g[r.emoji].mine = true; g[r.emoji].who.push(P(whoOf(r.author)).name); });
+  const nc = (S.t.post_comments || []).filter(x => x.post_id === p.id).length;
+  return `<div class="rx">${Object.entries(g).map(([e, v]) => `<button class="${v.mine ? 'mine' : ''}" data-act="react" data-id="${esc(p.id)}" data-e="${esc(e)}" aria-label="${esc(e)} from ${esc(v.who.join(' and '))}">${esc(e)}${v.n > 1 ? ' ' + v.n : ''}</button>`).join('')}<button class="add" data-act="rx-pick" data-id="${esc(p.id)}" aria-label="Add a reaction">${SVG_RXADD}</button><button class="cm" data-act="open-post" data-id="${esc(p.id)}" aria-label="Comments">💬${nc ? ' ' + nc : ''}</button></div>`;
+}
+function cmtsHtml(p, full) {
+  const cs = (S.t.post_comments || []).filter(x => x.post_id === p.id).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+  const row = c => `<div class="cmt ${whoOf(c.author)}"><b>${esc(P(whoOf(c.author)).name)}</b> ${esc(c.body)}<span class="tiny muted">${ago(c.created_at)}</span>${full && mine(c) ? ` <button class="tiny muted" data-act="del-pc" data-id="${esc(c.id)}">delete</button>` : ''}</div>`;
+  if (full) return `<div class="cmts">${cs.map(row).join('') || '<p class="muted small" style="margin:0">No comments yet. Say something sweet!</p>'}<form data-form="pcomment" data-id="${esc(p.id)}" class="row" style="flex-wrap:nowrap;margin-top:6px"><input type="text" name="body" required maxlength="1000" placeholder="Add a comment…" autocomplete="off"><button class="btn sm">Send</button></form></div>`;
+  if (!cs.length) return '';
+  return `<div class="cmts">${cs.length > 2 ? `<button class="more" data-act="open-post" data-id="${esc(p.id)}">View all ${cs.length} comments</button>` : ''}${cs.slice(-2).map(row).join('')}</div>`;
+}
+function postSheetHtml(id) { const p = S.t.posts.find(x => x.id === id); return p ? postHtml(p, true) : '<p class="muted">This post was deleted.</p>'; }
+function refreshPostSheet() {
+  const ps = $('#layer [data-postsheet]'); if (!ps) return;
+  const inp = ps.querySelector('input[name=body]'), val = inp ? inp.value : '', foc = inp && document.activeElement === inp;
+  ps.innerHTML = postSheetHtml(ps.dataset.postsheet);
+  const ni = ps.querySelector('input[name=body]'); if (ni) { ni.value = val; if (foc) ni.focus(); }
+}
+function showPicker(pid, x, y) {
+  const list = myFreqRx();
+  $('#pop').innerHTML = `<div class="picker" role="menu">${list.map(e => `<button data-act="pick-rx" data-id="${esc(pid)}" data-e="${esc(e)}" aria-label="React ${esc(e)}">${esc(e)}</button>`).join('')}<button class="plus" data-act="rx-more" data-id="${esc(pid)}" aria-label="More emojis">＋</button></div>`;
+  const el = $('#pop .picker'), w = el.offsetWidth, h = el.offsetHeight;
+  el.style.left = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)) + 'px';
+  el.style.top = (y - h - 14 < 8 ? y + 18 : y - h - 14) + 'px';
+}
+const hidePicker = () => { $('#pop').innerHTML = ''; };
+async function toggleRx(pid, e) {
+  const m = (S.t.reactions || []).find(r => r.post_id === pid && mine(r) && r.emoji === e);
+  if (m) { await store.remove('reactions', m.id); S.t.reactions = S.t.reactions.filter(r => r !== m); render(); }
+  else { await ins('reactions', { post_id: pid, emoji: e }); }
+}
+function postHtml(p, full) {
   const c = whoOf(p.author), tz = p.tz || P(c).tz;
   const t = tz === myTz() ? tm(p.created_at, tz) : c === myWho() ? `${tm(p.created_at, tz)} where you were · ${tm(p.created_at, myTz())} here` : `${tm(p.created_at, tz)} ${c === 'her' ? 'her' : 'his'} time · ${tm(p.created_at, myTz())} yours`;
-  return `<article class="post ${c} ${p.photo ? '' : 'text'}">${p.photo ? `<img src="${esc(store.photoUrl(p.photo))}" alt="${esc(p.caption)}" loading="lazy" data-act="zoom" data-src="${esc(store.photoUrl(p.photo))}">` : `<p class="cap">${esc(p.caption)}</p>`}
+  return `<article class="post ${c} ${p.photo ? '' : 'text'}" data-post="${esc(p.id)}">${p.photo ? `<img src="${esc(store.photoUrl(p.photo))}" alt="${esc(p.caption)}" loading="lazy" data-act="zoom" data-src="${esc(store.photoUrl(p.photo))}">` : `<p class="cap">${esc(p.caption)}</p>`}
   <div class="meta"><div class="row between"><span class="row" style="gap:8px"><span class="dot"></span><b>${esc(P(c).name)}</b><span class="tag">${esc(KLBL[p.kind] || 'Post')}</span></span>${mine(p) ? `<button class="tiny muted" data-act="del-post" data-id="${esc(p.id)}" style="min-height:32px">Delete</button>` : ''}</div>
-  ${p.photo && p.caption ? `<p class="cap">${esc(p.caption)}</p>` : ''}<div class="tiny muted" style="margin-top:6px">${esc(t)}</div></div></article>`;
+  ${p.photo && p.caption ? `<p class="cap">${esc(p.caption)}</p>` : ''}<div class="tiny muted" style="margin-top:6px">${esc(t)}</div></div>${rxHtml(p)}${cmtsHtml(p, full)}</article>`;
 }
 function viewFeed() {
   const f = S.feedFilter;
@@ -567,7 +669,7 @@ function viewCal() {
   const sel = evs.filter(e => e.day === S.calSel).sort((a, b) => (a.time || '') < (b.time || '') ? -1 : 1);
   const up = evs.filter(e => e.day >= tk && e.kind !== 'call').sort((a, b) => a.day < b.day ? -1 : 1).slice(0, 5);
   const monthCalls = evs.filter(e => e.kind === 'call' && e.day.slice(0, 7) === S.calMonth);
-  const evRow = e => `<div class="ev"><span class="sw k-${esc(e.kind)}"></span><div style="flex:1"><b>${esc(e.kind === 'call' ? 'Call' + (e.minutes ? ' · ' + e.minutes + ' min' : '') : e.title)}</b><div class="tiny muted">${e.kind === 'call' ? '' : esc({visit:'Visit', date:'Date'}[e.kind] || '') + ' · '}${prettyDay(e.day, {weekday:'short', day:'numeric', month:'short'})}${e.time ? ' · ' + esc(e.time) : ''} · added by ${esc(P(whoOf(e.author)).name)}</div>${e.note ? `<div class="small">${esc(e.note)}</div>` : ''}</div><button class="tiny muted" data-act="del-ev" data-id="${esc(e.id)}" style="min-height:32px">Remove</button></div>`;
+  const evRow = e => `<div class="ev"><span class="sw k-${esc(e.kind)}"></span><div style="flex:1"><b>${esc(e.kind === 'call' ? 'Call' + (e.minutes ? ' · ' + e.minutes + ' min' : '') : e.title)}</b><div class="tiny muted">${e.kind === 'call' ? '' : esc({visit:'Visit', date:'Date'}[e.kind] || '') + ' · '}${prettyDay(e.day, {weekday:'short', day:'numeric', month:'short'})}${e.time ? ' · ' + esc(fmtHM(e.time)) : ''} · added by ${esc(P(whoOf(e.author)).name)}</div>${e.note ? `<div class="small">${esc(e.note)}</div>` : ''}</div><button class="tiny muted" data-act="del-ev" data-id="${esc(e.id)}" style="min-height:32px">Remove</button></div>`;
   return `<div class="wrap" style="padding-top:calc(16px + env(safe-area-inset-top))"><div class="row between"><h1>Our calendar</h1><button class="btn sm" data-act="log-call">Log a call</button></div>
   <section class="card"><div class="row between" style="margin-bottom:10px"><button class="btn ghost sm" data-act="cal-m" data-d="-1" aria-label="Previous month">‹</button><h3>${new Date(first * 864e5).toLocaleDateString('en-GB', {timeZone:'UTC', month:'long', year:'numeric'})}</h3><button class="btn ghost sm" data-act="cal-m" data-d="1" aria-label="Next month">›</button></div>
   <div class="cal">${['M','T','W','T','F','S','S'].map(d => `<div class="wd">${d}</div>`).join('')}${cells.map(k => { const e = evs.filter(x => x.day === k); return `<button data-act="cal-day" data-k="${k}" class="${k.slice(0, 7) !== S.calMonth ? 'out' : ''} ${k === tk ? 'today' : ''} ${k === S.calSel ? 'sel' : ''}">${+k.slice(8)}<span class="dots">${[...new Set(e.map(x => x.kind))].map(x => `<i class="k-${esc(x)}"></i>`).join('')}</span></button>`; }).join('')}</div>
@@ -594,21 +696,106 @@ function viewRecap() {
   <div class="stat"><b>${qd.length}</b><span class="small">questions answered together</span></div><div class="stat"><b style="font-size:26px">${moodTop(S.uid)}</b><span class="small">your top moods</span></div></div>
   ${plc.length ? `<section class="card"><h3>Where we were</h3>${plc.map(x => `<div class="row ${whoOf(x.author)}" style="padding:6px 0;gap:8px"><span class="dot"></span><b>${esc(P(whoOf(x.author)).name)}</b><span>${esc(x.place)}</span><span class="tiny muted" style="margin-left:auto">${prettyDay(dk(x.created_at, myTz()), {day:'numeric', month:'short'})}</span></div>`).join('')}</section>` : ''}</div>`;
 }
-const VIEWS = { today: viewToday, feed: viewFeed, ask: viewAsk, letters: viewLetters, cal: viewCal, recap: viewRecap };
+const NOTE_COLORS = ['plain', 'mint', 'sky', 'honey', 'blush', 'lilac', 'sand'];
+const noteText = n => [n.title, n.body, ...(n.items || []).map(i => i.t)].join(' ').toLowerCase();
+function noteCard(n) {
+  const items = n.items || [], open = items.filter(i => !i.done), done = items.filter(i => i.done);
+  const ed = n.updated_by ? P(whoOf(n.updated_by)).name : P(whoOf(n.author)).name;
+  return `<button class="note" style="--nc:var(--n-${esc(NOTE_COLORS.includes(n.color) ? n.color : 'plain')})" data-act="note" data-id="${esc(n.id)}">${n.title ? `<h4>${n.pinned ? '📌 ' : ''}${esc(n.title)}</h4>` : n.pinned ? '<h4>📌</h4>' : ''}
+  ${n.items ? `<ul>${open.slice(0, 8).map(i => `<li>☐ ${esc(i.t)}</li>`).join('')}${open.length > 8 ? `<li class="muted">+${open.length - 8} more</li>` : ''}${done.length ? `<li class="done">☑ ${done.length} done</li>` : ''}</ul>` : `<p>${esc(n.body)}</p>`}
+  <div class="by">${esc(ed)} · ${ago(n.updated_at || n.created_at)}</div></button>`;
+}
+function notesListHtml() {
+  const q = (S.noteQ || '').trim().toLowerCase();
+  const ns = (S.t.notes || []).filter(n => !q || noteText(n).includes(q)).sort((a, b) => new Date(b.updated_at || b.created_at) - new Date(a.updated_at || a.created_at));
+  const pin = ns.filter(n => n.pinned), rest = ns.filter(n => !n.pinned);
+  if (!ns.length) return `<div class="empty card">${q ? 'No notes match that.' : 'No notes yet. Tap + to start one: date ideas, movies to watch, places to go…'}</div>`;
+  return (pin.length ? `<div class="secth">Pinned</div><div class="notes">${pin.map(noteCard).join('')}</div>` : '') + (rest.length ? `${pin.length ? '<div class="secth">Others</div>' : ''}<div class="notes">${rest.map(noteCard).join('')}</div>` : '');
+}
+function viewNotes() {
+  return `<div class="wrap" style="padding-top:calc(16px + env(safe-area-inset-top))"><h1>Our notes</h1>
+  <input type="search" data-input="noteq" placeholder="Search notes" value="${esc(S.noteQ || '')}" style="width:100%;font-size:16px;padding:12px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);margin:12px 0 4px">
+  <div id="notelist">${notesListHtml()}</div></div>`;
+}
+function openNote(id) {
+  const n = id ? (S.t.notes || []).find(x => x.id === id) : null;
+  S.ed = n ? { id: n.id, title: n.title || '', body: n.body || '', items: n.items ? JSON.parse(JSON.stringify(n.items)) : null, color: n.color || 'plain', pinned: !!n.pinned }
+           : { id: null, title: '', body: '', items: null, color: 'plain', pinned: false };
+  sheet('<div class="ned" id="ned"></div>'); paintNote(!id);
+}
+function paintNote(focusTitle, focusItem) {
+  const e = S.ed, box = $('#ned'); if (!e || !box) return;
+  $('#layer .sheet').style.background = `var(--n-${e.color})`;
+  const order = e.items ? [...e.items.keys()].sort((a, b) => (e.items[a].done - e.items[b].done)) : [];
+  const nDone = e.items ? e.items.filter(i => i.done).length : 0;
+  box.innerHTML = `<input class="t" type="text" placeholder="Title" maxlength="120" value="${esc(e.title)}" data-f="title">
+  ${e.items ? `<div>${order.map((i, k) => `${k === e.items.length - nDone && nDone ? '<div class="secth">Done</div>' : ''}<div class="ci ${e.items[i].done ? 'done' : ''}"><input type="checkbox" data-ci="${i}" ${e.items[i].done ? 'checked' : ''} aria-label="Done"><input type="text" data-it="${i}" value="${esc(e.items[i].t)}" placeholder="List item" maxlength="300"><button class="x" data-rm="${i}" aria-label="Remove item">×</button></div>`).join('')}</div>
+     <button class="btn ghost sm" data-additem style="margin-top:10px">＋ Add item</button>`
+   : `<textarea placeholder="Write something… date ideas, movies to watch, places to go" data-f="body">${esc(e.body)}</textarea>`}
+  <div class="ntools"><button class="btn ghost sm" data-tolist>${e.items ? 'Text note' : '☑ Checklist'}</button><button class="btn ghost sm" data-pin>${e.pinned ? '📌 Pinned' : 'Pin'}</button>
+  <div class="row" style="gap:6px">${NOTE_COLORS.map(c => `<button class="sw2 ${e.color === c ? 'on' : ''}" style="--nc:var(--n-${c})" data-col="${c}" aria-label="${c} colour"></button>`).join('')}</div></div>
+  <div class="row between" style="margin-top:14px">${e.id ? '<button class="btn ghost sm" data-delnote style="color:#d6455d">Delete</button>' : '<span></span>'}<button class="btn" data-done>Done</button></div>`;
+  const touch = () => { clearTimeout(S.edT); S.edT = setTimeout(() => saveNote(S.ed), 1000); };
+  box.querySelectorAll('[data-f]').forEach(el => el.oninput = () => { e[el.dataset.f] = el.value; touch(); });
+  box.querySelectorAll('[data-it]').forEach(el => {
+    const i = +el.dataset.it;
+    el.oninput = () => { e.items[i].t = el.value; touch(); };
+    el.onkeydown = ev => {
+      if (ev.key === 'Enter') { ev.preventDefault(); e.items.splice(i + 1, 0, { t: '', done: false }); paintNote(false, i + 1); touch(); }
+      else if (ev.key === 'Backspace' && !el.value && e.items.length > 1) { ev.preventDefault(); e.items.splice(i, 1); paintNote(false, Math.max(0, i - 1)); touch(); }
+    };
+  });
+  box.querySelectorAll('[data-ci]').forEach(el => el.onchange = () => { e.items[+el.dataset.ci].done = el.checked; paintNote(); touch(); });
+  box.querySelectorAll('[data-rm]').forEach(el => el.onclick = () => { e.items.splice(+el.dataset.rm, 1); if (!e.items.length) e.items.push({ t: '', done: false }); paintNote(); touch(); });
+  const q = sel => box.querySelector(sel);
+  if (q('[data-additem]')) q('[data-additem]').onclick = () => { e.items.push({ t: '', done: false }); paintNote(false, e.items.length - 1); };
+  q('[data-tolist]').onclick = () => {
+    if (e.items) { e.body = e.items.map(i => i.t).filter(Boolean).join('\n'); e.items = null; }
+    else { const lines = e.body.split('\n').map(t => t.trim()).filter(Boolean); e.items = (lines.length ? lines : ['']).map(t => ({ t, done: false })); e.body = ''; }
+    paintNote(); touch();
+  };
+  q('[data-pin]').onclick = () => { e.pinned = !e.pinned; paintNote(); touch(); };
+  box.querySelectorAll('[data-col]').forEach(el => el.onclick = () => { e.color = el.dataset.col; paintNote(); touch(); });
+  q('[data-done]').onclick = () => closeSheet();
+  if (q('[data-delnote]')) q('[data-delnote]').onclick = ev => {
+    const b = ev.currentTarget; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to delete'; return; }
+    const id = e.id; clearTimeout(S.edT); S.ed = null; $('#layer').innerHTML = '';
+    act(async () => { await store.remove('notes', id); S.t.notes = S.t.notes.filter(n => n.id !== id); render(); }, 'Note deleted');
+  };
+  if (focusTitle) q('.t').focus();
+  if (focusItem != null) { const f = box.querySelector(`[data-it="${focusItem}"]`); if (f) f.focus(); }
+}
+let saving = Promise.resolve();
+function saveNote(e) {
+  if (!e) return saving;
+  saving = saving.then(async () => {
+    const items = e.items ? e.items.filter((x, i, a) => x.t.trim() || a.length === 1) : null;
+    const has = e.title.trim() || (e.body || '').trim() || (items && items.some(i => i.t.trim()));
+    const row = { title: e.title.trim(), body: e.items ? '' : e.body, items, color: e.color, pinned: e.pinned, updated_at: new Date().toISOString(), updated_by: S.uid };
+    try {
+      if (!e.id) { if (!has) return; const r = await ins('notes', row); e.id = r.id; }
+      else { await store.update('notes', e.id, row); const l = S.t.notes.find(n => n.id === e.id); if (l) Object.assign(l, row); render(); }
+    } catch (err) { console.error(err); toast(err.message || 'Could not save the note'); }
+  });
+  return saving;
+}
+const VIEWS = { today: viewToday, feed: viewFeed, ask: viewAsk, letters: viewLetters, cal: viewCal, notes: viewNotes, recap: viewRecap };
 function render() {
   if (!me()) return;
   const r = VIEWS[S.route] ? S.route : 'today';
   const banner = store.demo ? `<div class="demo">Preview mode with sample data · viewing as <b>${esc(P(myWho()).name)}</b> · <button data-act="switch">switch to ${esc(P(partnerWho()).name)}</button> · <button data-act="reset">reset</button></div>` : '';
   const y = window.scrollY, same = render._last === r; render._last = r;
   const navOn = r === 'recap' ? 'feed' : r;
-  $('#app').innerHTML = banner + VIEWS[r]() + `<button class="fab" data-act="new-post" aria-label="Share something">${IC.plus}</button>
-  <nav class="tabs"><div class="in">${[['today','Today'],['feed','Feed'],['ask','Question'],['letters','Letters'],['cal','Calendar']].map(([k, l]) => `<a href="#${k}" class="${navOn === k ? 'on' : ''}">${IC[k]}${l}</a>`).join('')}</div></nav>`;
+  const fab = { today: ['new-post', 'Share something'], feed: ['new-post', 'Share something'], recap: ['new-post', 'Share something'], letters: ['write-letter', 'Write a letter'], cal: ['add-ev', 'Add to the calendar'], notes: ['new-note', 'New note'] }[r];
+  $('#app').innerHTML = banner + VIEWS[r]() + (fab ? `<button class="fab" data-act="${fab[0]}" aria-label="${fab[1]}">${IC.plus}</button>` : '') + `
+  <nav class="tabs"><div class="in">${[['today','Today'],['feed','Feed'],['ask','Question'],['letters','Letters'],['cal','Calendar'],['notes','Notes']].map(([k, l]) => `<a href="#${k}" class="${navOn === k ? 'on' : ''}">${IC[k]}${l}</a>`).join('')}</div></nav>`;
   if (same) window.scrollTo(0, y); else window.scrollTo(0, 0);
+  refreshPostSheet();
 }
 
 /* ---------- sheets ---------- */
 function sheet(html) { $('#layer').innerHTML = `<div class="scrim" data-act="close-bg"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div></div>`; }
-function closeSheet() { $('#layer').innerHTML = ''; }
+function closeSheet() { if (S.ed && $('#ned')) { clearTimeout(S.edT); saveNote(S.ed); } S.ed = null; $('#layer').innerHTML = ''; }
 function postSheet() {
   S.draftFile = null;
   sheet(`<h2>Share with ${esc(petOf(partnerWho()))}</h2><form data-form="post"><label class="f">What is it?</label><div class="chips" id="kinds">${KINDS.map(([k, l], i) => `<button type="button" class="chip ${i === 0 ? 'on' : ''}" data-act="kind" data-k="${k}">${esc(l)}</button>`).join('')}</div><input type="hidden" name="kind" value="breakfast">
@@ -662,10 +849,17 @@ const A = {
   ltab: el => { S.letterTab = el.dataset.k; render(); },
   'go-recap': () => { location.hash = 'recap'; }, 'go-feed': () => { location.hash = 'feed'; },
   zoom: el => { $('#layer').innerHTML = `<div class="lightbox" data-act="ack"><img src="${esc(el.dataset.src)}" alt=""></div>`; },
-  'open-post': el => { const p = S.t.posts.find(x => x.id === el.dataset.id); if (p) sheet(postHtml(p)); },
+  'open-post': el => { hidePicker(); sheet(`<div data-postsheet="${esc(el.dataset.id)}">${postSheetHtml(el.dataset.id)}</div>`); },
+  react: el => act(() => toggleRx(el.dataset.id, el.dataset.e)),
+  'pick-rx': el => { hidePicker(); act(() => toggleRx(el.dataset.id, el.dataset.e)); },
+  'rx-pick': el => { const r = el.getBoundingClientRect(); showPicker(el.dataset.id, r.left + r.width / 2, r.top); },
+  'rx-more': el => { const pid = el.dataset.id; hidePicker(); const keep = $('#layer [data-postsheet]') ? pid : null;
+    sheet(`<h2>Pick a reaction</h2>${EMOJI_SETS.map(([n, l]) => `<div class="egh">${n}</div><div class="emojigrid">${l.split(' ').map(e => `<button data-act="rx-full" data-id="${esc(pid)}" data-e="${esc(e)}" data-back="${keep ? 1 : ''}" aria-label="${esc(e)}">${esc(e)}</button>`).join('')}</div>`).join('')}`); },
+  'rx-full': el => { const back = el.dataset.back, pid = el.dataset.id; closeSheet(); act(async () => { await toggleRx(pid, el.dataset.e); if (back) A['open-post'](el); }); },
+  'del-pc': el => { if (el.dataset.sure) act(async () => { await store.remove('post_comments', el.dataset.id); S.t.post_comments = S.t.post_comments.filter(c => c.id !== el.dataset.id); render(); }); else { el.dataset.sure = 1; el.textContent = 'tap again'; } },
   'del-post': el => { if (el.dataset.sure) { closeSheet(); act(async () => { await store.remove('posts', el.dataset.id); S.t.posts = S.t.posts.filter(p => p.id !== el.dataset.id); render(); }, 'Deleted'); } else { el.dataset.sure = 1; el.textContent = 'Tap again to delete'; } },
   'del-ev': el => { if (el.dataset.sure) act(async () => { await store.remove('events', el.dataset.id); S.t.events = S.t.events.filter(p => p.id !== el.dataset.id); render(); }, 'Removed'); else { el.dataset.sure = 1; el.textContent = 'Tap again'; } },
-  'add-visit': () => evSheet('visit', todayKey()), 'add-ev': () => evSheet('date', S.calSel), 'log-call': () => evSheet('call', todayKey()),
+  'add-visit': () => evSheet('visit', todayKey()), 'add-ev': () => evSheet('date', S.calSel || todayKey()), 'log-call': () => evSheet('call', todayKey()),
   'cal-day': el => { S.calSel = el.dataset.k; render(); },
   'cal-m': el => { const [y, m] = S.calMonth.split('-').map(Number), d = new Date(Date.UTC(y, m - 1 + +el.dataset.d, 1)); S.calMonth = d.toISOString().slice(0, 7); render(); },
   'rc-m': el => { const [y, m] = S.recapMonth.split('-').map(Number), d = new Date(Date.UTC(y, m - 1 + +el.dataset.d, 1)); S.recapMonth = d.toISOString().slice(0, 7); render(); },
@@ -695,6 +889,9 @@ const A = {
   'tz-ok': () => { lsSet('hive-tz-ok', DEVICE_TZ); render(); },
   'push-later': () => { lsSet('hive-push-dismiss', '1'); render(); },
   'push-on': () => { if (store.demo) return toast('Notifications work once the app is live'); act(async () => { await enablePush(true); render(); }, 'Notifications on 🔔'); },
+  'new-note': () => openNote(null),
+  note: el => openNote(el.dataset.id),
+  h12: () => { S.h12 = !S.h12; lsSet('hive-12h', S.h12 ? '1' : ''); render(); toast(S.h12 ? '12-hour clock' : '24-hour clock'); },
   'write-welcome': () => { const w = welcomeBy(S.uid); sheet(`<h2>Welcome note for ${esc(petOf(partnerWho()))}</h2><p class="tiny muted">Shown once, full screen, the first time ${esc(P(partnerWho()).name)} opens the app. Make it yours!</p><form data-form="welcome"><textarea name="body" required style="min-height:280px">${esc(w ? w.body : welcomeDraft())}</textarea><button class="btn" style="width:100%;margin-top:12px">Save note</button></form>`); },
   'preview-welcome': () => { const w = welcomeBy(S.uid); if (w) $('#layer').innerHTML = welcomeHtml(w, true); },
   'close-welcome': el => {
@@ -719,6 +916,7 @@ const F = {
   },
   async welcome(f) { const body = f.body.value, w = welcomeBy(S.uid); await act(async () => { if (w) { await store.update('letters', w.id, { body }); w.body = body; } else await ins('letters', { title: WELCOME, body, opened_at: null }); closeSheet(); render(); }, 'Welcome note saved 💌'); },
   async pw(f) { if (f.pw.value !== f.pw2.value) return toast('Passwords don\'t match'); await act(async () => { await store.setPassword(f.pw.value); closeSheet(); }, 'Password changed'); },
+  async pcomment(f) { const body = f.body.value.trim(); if (!body) return; f.body.value = ''; await act(() => ins('post_comments', { post_id: f.dataset.id, body })); },
   async mood(f) { await act(async () => { await ins('moods', { emoji: f.emoji.value, note: f.note.value.trim() }); closeSheet(); }, 'Checked in'); },
   async answer(f) { const body = f.body.value.trim(); if (!body) return; await act(() => ins('answers', { qday: qday(), body }), 'Answer locked in 🔒'); },
   async comment(f) { const body = f.body.value.trim(); if (!body) return; await act(() => ins('comments', { qday: qday(), body })); },
@@ -735,6 +933,19 @@ document.addEventListener('change', e => {
   const file = e.target.files[0]; if (!file) return; S.draftFile = file;
   const pv = $('#prev'); pv.src = URL.createObjectURL(file); pv.hidden = false; $('#pick').childNodes[1].textContent = 'Change photo';
 });
+let lp = null, lpFired = false;
+document.addEventListener('pointerdown', e => {
+  if ($('#pop').innerHTML && !e.target.closest('#pop')) hidePicker();
+  const el = e.target.closest('[data-post]'); if (!el || e.target.closest('button,a,input,textarea,form')) return;
+  const x = e.clientX, y = e.clientY;
+  lp = { x, y, t: setTimeout(() => { lpFired = true; try { navigator.vibrate && navigator.vibrate(12); } catch (err) {} showPicker(el.dataset.post, x, y); }, 450) };
+});
+document.addEventListener('pointermove', e => { if (lp && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 10) { clearTimeout(lp.t); lp = null; } });
+['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { if (lp) { clearTimeout(lp.t); lp = null; } }));
+document.addEventListener('click', e => { if (lpFired) { lpFired = false; if (!e.target.closest('#pop')) { e.stopPropagation(); e.preventDefault(); } } }, true);
+document.addEventListener('contextmenu', e => { if (e.target.closest('[data-post]')) e.preventDefault(); });
+addEventListener('scroll', () => { if ($('#pop').innerHTML) hidePicker(); }, { passive: true });
+document.addEventListener('input', e => { if (e.target.dataset.input === 'noteq') { S.noteQ = e.target.value; const l = $('#notelist'); if (l) l.innerHTML = notesListHtml(); } });
 addEventListener('hashchange', () => { S.route = location.hash.slice(1) || 'today'; closeSheet(); render(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
