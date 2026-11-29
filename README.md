@@ -158,6 +158,23 @@ at the bottom of the Today screen.
 
 ---
 
+## Update 4: past question threads, editing calendar items, notifications for changes
+
+**What's new**
+- Past daily questions open into the full conversation (read-only). Replies close when the day's question does.
+- Calendar items have an **Edit** button (title, date, time, type, call length, note).
+- When a date or visit is moved, renamed or changes type, the other person gets a notification, e.g.
+  "📅 Tootie moved Movie night · Now Mon 21 Dec at 15:30 (was Tue 1 Dec at 20:00)". Note-only edits and call edits stay quiet.
+
+**Setup (about 3 minutes)**
+1. **GitHub:** upload the new **`index.html`** (and this README).
+2. **Supabase → SQL Editor → New query:** paste all of **`update-4.sql`** → **Run**.
+3. **Supabase → Edge Functions → notify → Code:** replace everything with the new **`notify-function.ts`** → **Deploy**, then check *Verify JWT with legacy secret* is still **off**.
+
+⚠️ `update-4.sql` and `notify-function.ts` contain private keys. Keep them off GitHub.
+
+---
+
 ## Changing things
 
 Everything personal is in `CONFIG` at the top of the script in `index.html`:

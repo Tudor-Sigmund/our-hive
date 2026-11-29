@@ -648,9 +648,9 @@ function viewAsk() {
   <section class="card"><p class="q">${esc(questionFor(k))}</p>
   ${myA ? '' : `<form data-form="answer"><textarea name="body" required placeholder="Your answer…" maxlength="2000"></textarea><button class="btn" style="width:100%;margin-top:10px">Lock in my answer</button></form>`}
   ${html}
-  ${myA && pA ? `<h3 style="margin-top:18px">Talk about it</h3>${cm.map(c => `<div class="bubble ${whoOf(c.author)} ${mine(c) ? 'me' : 'them'}">${esc(c.body)}</div>`).join('') || '<p class="muted small">Start the conversation…</p>'}
-  <form data-form="comment" class="row" style="margin-top:8px;flex-wrap:nowrap"><input type="text" name="body" required placeholder="Say something sweet" maxlength="1000"><button class="btn sm">Send</button></form>` : ''}</section>
-  ${past.length ? `<section class="card"><h3>Past questions</h3>${past.map(d => { const b = answersBlock(d); const n = S.t.comments.filter(c => c.qday === d).length; return `<details class="past"><summary>${esc(questionFor(d))} <span class="tiny muted">· ${prettyDay(d, {day:'numeric', month:'short'})}</span></summary>${b.html}${n ? `<p class="tiny muted">${n} ${plural(n, 'message', 'messages')} about this one</p>` : ''}</details>`; }).join('')}</section>` : ''}</div>`;
+  ${myA && pA ? `<h3 style="margin-top:18px">Talk about it</h3>${cm.map(c => `<div class="bubble ${whoOf(c.author)} ${mine(c) ? 'me' : 'them'}">${esc(c.body)}<div class="tiny muted">${tm(c.created_at, myTz())}</div></div>`).join('') || '<p class="muted small">Start the conversation…</p>'}
+  <form data-form="comment" data-q="${k}" class="row" style="margin-top:8px;flex-wrap:nowrap"><input type="text" name="body" required placeholder="Say something sweet" maxlength="1000"><button class="btn sm">Send</button></form>` : ''}</section>
+  ${past.length ? `<section class="card"><h3>Past questions</h3>${past.map(d => { const b = answersBlock(d); const th = S.t.comments.filter(c => c.qday === d).sort((x, y) => new Date(x.created_at) - new Date(y.created_at)); return `<details class="past" data-q="${d}" ${(S.openQ || []).includes(d) ? 'open' : ''}><summary>${esc(questionFor(d))} <span class="tiny muted">· ${prettyDay(d, {day:'numeric', month:'short'})}${th.length ? ' · 💬 ' + th.length : ''}</span></summary>${b.html}${th.length ? `<div style="margin-top:12px">${th.map(c => `<div class="bubble ${whoOf(c.author)} ${mine(c) ? 'me' : 'them'}">${esc(c.body)}<div class="tiny muted">${tm(c.created_at, myTz())}</div></div>`).join('')}</div>` : ''}<p class="tiny muted" style="margin:8px 0 0">🔒 This question is closed${th.length ? '' : '. No messages about this one'}.</p></details>`; }).join('')}</section>` : ''}</div>`;
 }
 function viewLetters() {
   const tab = S.letterTab, pw = partnerWho();
@@ -669,7 +669,7 @@ function viewCal() {
   const sel = evs.filter(e => e.day === S.calSel).sort((a, b) => (a.time || '') < (b.time || '') ? -1 : 1);
   const up = evs.filter(e => e.day >= tk && e.kind !== 'call').sort((a, b) => a.day < b.day ? -1 : 1).slice(0, 5);
   const monthCalls = evs.filter(e => e.kind === 'call' && e.day.slice(0, 7) === S.calMonth);
-  const evRow = e => `<div class="ev"><span class="sw k-${esc(e.kind)}"></span><div style="flex:1"><b>${esc(e.kind === 'call' ? 'Call' + (e.minutes ? ' · ' + e.minutes + ' min' : '') : e.title)}</b><div class="tiny muted">${e.kind === 'call' ? '' : esc({visit:'Visit', date:'Date'}[e.kind] || '') + ' · '}${prettyDay(e.day, {weekday:'short', day:'numeric', month:'short'})}${e.time ? ' · ' + esc(fmtHM(e.time)) : ''} · added by ${esc(P(whoOf(e.author)).name)}</div>${e.note ? `<div class="small">${esc(e.note)}</div>` : ''}</div><button class="tiny muted" data-act="del-ev" data-id="${esc(e.id)}" style="min-height:32px">Remove</button></div>`;
+  const evRow = e => `<div class="ev"><span class="sw k-${esc(e.kind)}"></span><div style="flex:1"><b>${esc(e.kind === 'call' ? 'Call' + (e.minutes ? ' · ' + e.minutes + ' min' : '') : e.title)}</b><div class="tiny muted">${e.kind === 'call' ? '' : esc({visit:'Visit', date:'Date'}[e.kind] || '') + ' · '}${prettyDay(e.day, {weekday:'short', day:'numeric', month:'short'})}${e.time ? ' · ' + esc(fmtHM(e.time)) : ''} · added by ${esc(P(whoOf(e.author)).name)}</div>${e.note ? `<div class="small">${esc(e.note)}</div>` : ''}</div><div class="row" style="gap:2px;flex-wrap:nowrap"><button class="tiny" data-act="edit-ev" data-id="${esc(e.id)}" style="min-height:36px;padding:0 8px;font-weight:800;color:var(--blue)">Edit</button><button class="tiny muted" data-act="del-ev" data-id="${esc(e.id)}" style="min-height:36px;padding:0 6px">Remove</button></div></div>`;
   return `<div class="wrap" style="padding-top:calc(16px + env(safe-area-inset-top))"><div class="row between"><h1>Our calendar</h1><button class="btn sm" data-act="log-call">Log a call</button></div>
   <section class="card"><div class="row between" style="margin-bottom:10px"><button class="btn ghost sm" data-act="cal-m" data-d="-1" aria-label="Previous month">‹</button><h3>${new Date(first * 864e5).toLocaleDateString('en-GB', {timeZone:'UTC', month:'long', year:'numeric'})}</h3><button class="btn ghost sm" data-act="cal-m" data-d="1" aria-label="Next month">›</button></div>
   <div class="cal">${['M','T','W','T','F','S','S'].map(d => `<div class="wd">${d}</div>`).join('')}${cells.map(k => { const e = evs.filter(x => x.day === k); return `<button data-act="cal-day" data-k="${k}" class="${k.slice(0, 7) !== S.calMonth ? 'out' : ''} ${k === tk ? 'today' : ''} ${k === S.calSel ? 'sel' : ''}">${+k.slice(8)}<span class="dots">${[...new Set(e.map(x => x.kind))].map(x => `<i class="k-${esc(x)}"></i>`).join('')}</span></button>`; }).join('')}</div>
@@ -807,13 +807,15 @@ function moodSheet() {
   sheet(`<h2>How are you feeling?</h2><form data-form="mood"><div class="nudges" style="grid-template-columns:repeat(5,minmax(0,1fr));margin-top:12px">${MOODS.map(([e, l], i) => `<button type="button" class="nudge ${i === 0 ? 'on' : ''}" data-act="pick-mood" data-e="${e}" style="${i === 0 ? 'border-color:var(--ink)' : ''}"><i>${e}</i>${esc(l)}</button>`).join('')}</div><input type="hidden" name="emoji" value="${MOODS[0][0]}">
   <label class="f" for="mn">Want to say why? (optional)</label><input id="mn" type="text" name="note" maxlength="140" placeholder="e.g. exam went well!"><button class="btn" style="width:100%;margin-top:14px">Check in</button></form>`);
 }
-function evSheet(kind, day) {
-  sheet(`<h2>${kind === 'call' ? 'Log a call' : 'Add to calendar'}</h2><form data-form="event">
+function evSheet(kind, day, ev) {
+  const v = k => esc(ev ? (ev[k] ?? '') : '');
+  if (ev) { kind = ev.kind; day = ev.day; }
+  sheet(`<h2>${ev ? 'Edit ' + ({ call: 'call', visit: 'visit', date: 'date' }[kind] || 'event') : kind === 'call' ? 'Log a call' : 'Add to calendar'}</h2><form data-form="event" ${ev ? `data-id="${esc(ev.id)}"` : ''}>
   <label class="f" for="ek">Type</label><select id="ek" name="kind"><option value="date" ${kind === 'date' ? 'selected' : ''}>Date night</option><option value="call" ${kind === 'call' ? 'selected' : ''}>Call</option><option value="visit" ${kind === 'visit' ? 'selected' : ''}>Visit (counts down on Today)</option></select>
-  <label class="f" for="et">Title</label><input id="et" type="text" name="title" maxlength="80" placeholder="${kind === 'visit' ? 'e.g. Christmas together!' : 'e.g. Movie night over video'}">
-  <div class="row" style="flex-wrap:nowrap"><div style="flex:1"><label class="f" for="ed">Day</label><input id="ed" type="date" name="day" required value="${esc(day)}"></div><div style="flex:1"><label class="f" for="etm">Time (optional)</label><input id="etm" type="time" name="time"></div></div>
-  <label class="f" for="em">Call length in minutes (for calls)</label><input id="em" type="number" name="minutes" min="1" max="1440" inputmode="numeric" placeholder="e.g. 45">
-  <label class="f" for="en">Note</label><input id="en" type="text" name="note" maxlength="200"><button class="btn" style="width:100%;margin-top:14px">Save</button></form>`);
+  <label class="f" for="et">Title</label><input id="et" type="text" name="title" maxlength="80" value="${v('title')}" placeholder="${kind === 'visit' ? 'e.g. Christmas together!' : 'e.g. Movie night over video'}">
+  <div class="row" style="flex-wrap:nowrap"><div style="flex:1"><label class="f" for="ed">Day</label><input id="ed" type="date" name="day" required value="${esc(day)}"></div><div style="flex:1"><label class="f" for="etm">Time (optional)</label><input id="etm" type="time" name="time" value="${v('time')}"></div></div>
+  <label class="f" for="em">Call length in minutes (for calls)</label><input id="em" type="number" name="minutes" min="1" max="1440" inputmode="numeric" placeholder="e.g. 45" value="${v('minutes')}">
+  <label class="f" for="en">Note</label><input id="en" type="text" name="note" maxlength="200" value="${v('note')}"><button class="btn" style="width:100%;margin-top:14px">${ev ? 'Save changes' : 'Save'}</button></form>`);
 }
 function letterSheet() {
   sheet(`<h2>Write an "open when" letter</h2><form data-form="letter"><label class="f" for="lt">Open when…</label><input id="lt" type="text" name="title" required maxlength="80" placeholder="you miss me">
@@ -859,6 +861,7 @@ const A = {
   'del-pc': el => { if (el.dataset.sure) act(async () => { await store.remove('post_comments', el.dataset.id); S.t.post_comments = S.t.post_comments.filter(c => c.id !== el.dataset.id); render(); }); else { el.dataset.sure = 1; el.textContent = 'tap again'; } },
   'del-post': el => { if (el.dataset.sure) { closeSheet(); act(async () => { await store.remove('posts', el.dataset.id); S.t.posts = S.t.posts.filter(p => p.id !== el.dataset.id); render(); }, 'Deleted'); } else { el.dataset.sure = 1; el.textContent = 'Tap again to delete'; } },
   'del-ev': el => { if (el.dataset.sure) act(async () => { await store.remove('events', el.dataset.id); S.t.events = S.t.events.filter(p => p.id !== el.dataset.id); render(); }, 'Removed'); else { el.dataset.sure = 1; el.textContent = 'Tap again'; } },
+  'edit-ev': el => { const e = S.t.events.find(x => x.id === el.dataset.id); if (e) evSheet(null, null, e); },
   'add-visit': () => evSheet('visit', todayKey()), 'add-ev': () => evSheet('date', S.calSel || todayKey()), 'log-call': () => evSheet('call', todayKey()),
   'cal-day': el => { S.calSel = el.dataset.k; render(); },
   'cal-m': el => { const [y, m] = S.calMonth.split('-').map(Number), d = new Date(Date.UTC(y, m - 1 + +el.dataset.d, 1)); S.calMonth = d.toISOString().slice(0, 7); render(); },
@@ -919,10 +922,12 @@ const F = {
   async pcomment(f) { const body = f.body.value.trim(); if (!body) return; f.body.value = ''; await act(() => ins('post_comments', { post_id: f.dataset.id, body })); },
   async mood(f) { await act(async () => { await ins('moods', { emoji: f.emoji.value, note: f.note.value.trim() }); closeSheet(); }, 'Checked in'); },
   async answer(f) { const body = f.body.value.trim(); if (!body) return; await act(() => ins('answers', { qday: qday(), body }), 'Answer locked in 🔒'); },
-  async comment(f) { const body = f.body.value.trim(); if (!body) return; await act(() => ins('comments', { qday: qday(), body })); },
+  async comment(f) { const body = f.body.value.trim(); if (!body) return; if (f.dataset.q && f.dataset.q !== qday()) { render(); return toast('That question just closed. Here\'s the new one!'); } await act(() => ins('comments', { qday: qday(), body })); },
   async letter(f) { await act(async () => { await ins('letters', { title: f.title.value.trim().replace(/^open when\s*/i, ''), body: f.body.value, opened_at: null }); S.letterTab = 'mine'; closeSheet(); render(); }, 'Sealed with love 💌'); },
   async event(f) {
     const kind = f.kind.value, row = { kind, title: f.title.value.trim() || (kind === 'call' ? 'Call' : kind === 'visit' ? 'Next visit' : 'Date night'), day: f.day.value, time: f.time.value || '', minutes: f.minutes.value ? Math.round(+f.minutes.value) : null, note: f.note.value.trim() };
+    const id = f.dataset.id;
+    if (id) return act(async () => { await store.update('events', id, row); const l = S.t.events.find(x => x.id === id); if (l) Object.assign(l, row); S.calSel = row.day; S.calMonth = row.day.slice(0, 7); closeSheet(); render(); }, 'Updated');
     await act(async () => { await ins('events', row); S.calSel = row.day; S.calMonth = row.day.slice(0, 7); closeSheet(); }, kind === 'call' ? 'Call logged' : 'Added to the calendar');
   }
 };
@@ -946,6 +951,7 @@ document.addEventListener('click', e => { if (lpFired) { lpFired = false; if (!e
 document.addEventListener('contextmenu', e => { if (e.target.closest('[data-post]')) e.preventDefault(); });
 addEventListener('scroll', () => { if ($('#pop').innerHTML) hidePicker(); }, { passive: true });
 document.addEventListener('input', e => { if (e.target.dataset.input === 'noteq') { S.noteQ = e.target.value; const l = $('#notelist'); if (l) l.innerHTML = notesListHtml(); } });
+document.addEventListener('toggle', e => { const d = e.target.dataset && e.target.dataset.q; if (!d) return; const set = new Set(S.openQ || []); e.target.open ? set.add(d) : set.delete(d); S.openQ = [...set]; }, true);
 addEventListener('hashchange', () => { S.route = location.hash.slice(1) || 'today'; closeSheet(); render(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
