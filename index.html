@@ -646,10 +646,10 @@ function viewAsk() {
   const past = [...new Set(S.t.answers.map(a => a.qday))].filter(d => d < k).sort().reverse().slice(0, 30);
   return `<div class="wrap" style="padding-top:calc(16px + env(safe-area-inset-top))"><h1>Daily question</h1><p class="muted small" style="margin:4px 0 0">A new one every day once it's past midnight for both of you${qTz('him') === qTz('her') ? '' : ` (right now that's midnight in ${esc(cityOf(behindWho()))})`}. Answers stay sealed until you've both answered.</p>
   <section class="card"><p class="q">${esc(questionFor(k))}</p>
-  ${myA ? '' : `<form data-form="answer"><textarea name="body" required placeholder="Your answer…" maxlength="2000"></textarea><button class="btn" style="width:100%;margin-top:10px">Lock in my answer</button></form>`}
+  ${myA ? '' : `<form data-form="answer"><textarea name="body" required placeholder="Your answer…" data-grow></textarea><button class="btn" style="width:100%;margin-top:10px">Lock in my answer</button></form>`}
   ${html}
   ${myA && pA ? `<h3 style="margin-top:18px">Talk about it</h3>${cm.map(c => `<div class="bubble ${whoOf(c.author)} ${mine(c) ? 'me' : 'them'}">${esc(c.body)}<div class="tiny muted">${tm(c.created_at, myTz())}</div></div>`).join('') || '<p class="muted small">Start the conversation…</p>'}
-  <form data-form="comment" data-q="${k}" class="row" style="margin-top:8px;flex-wrap:nowrap"><input type="text" name="body" required placeholder="Say something sweet" maxlength="1000"><button class="btn sm">Send</button></form>` : ''}</section>
+  <form data-form="comment" data-q="${k}" class="row" style="margin-top:8px;flex-wrap:nowrap"><input type="text" name="body" required placeholder="Say something sweet"><button class="btn sm">Send</button></form>` : ''}</section>
   ${past.length ? `<section class="card"><h3>Past questions</h3>${past.map(d => { const b = answersBlock(d); const th = S.t.comments.filter(c => c.qday === d).sort((x, y) => new Date(x.created_at) - new Date(y.created_at)); return `<details class="past" data-q="${d}" ${(S.openQ || []).includes(d) ? 'open' : ''}><summary>${esc(questionFor(d))} <span class="tiny muted">· ${prettyDay(d, {day:'numeric', month:'short'})}${th.length ? ' · 💬 ' + th.length : ''}</span></summary>${b.html}${th.length ? `<div style="margin-top:12px">${th.map(c => `<div class="bubble ${whoOf(c.author)} ${mine(c) ? 'me' : 'them'}">${esc(c.body)}<div class="tiny muted">${tm(c.created_at, myTz())}</div></div>`).join('')}</div>` : ''}<p class="tiny muted" style="margin:8px 0 0">🔒 This question is closed${th.length ? '' : '. No messages about this one'}.</p></details>`; }).join('')}</section>` : ''}</div>`;
 }
 function viewLetters() {
@@ -950,7 +950,8 @@ document.addEventListener('pointermove', e => { if (lp && Math.hypot(e.clientX -
 document.addEventListener('click', e => { if (lpFired) { lpFired = false; if (!e.target.closest('#pop')) { e.stopPropagation(); e.preventDefault(); } } }, true);
 document.addEventListener('contextmenu', e => { if (e.target.closest('[data-post]')) e.preventDefault(); });
 addEventListener('scroll', () => { if ($('#pop').innerHTML) hidePicker(); }, { passive: true });
-document.addEventListener('input', e => { if (e.target.dataset.input === 'noteq') { S.noteQ = e.target.value; const l = $('#notelist'); if (l) l.innerHTML = notesListHtml(); } });
+document.addEventListener('input', e => { if (e.target.matches && e.target.matches('textarea[data-grow]')) { e.target.style.height = 'auto'; e.target.style.height = Math.min(e.target.scrollHeight + 2, innerHeight * 0.6) + 'px'; }
+   if (e.target.dataset.input === 'noteq') { S.noteQ = e.target.value; const l = $('#notelist'); if (l) l.innerHTML = notesListHtml(); } });
 document.addEventListener('toggle', e => { const d = e.target.dataset && e.target.dataset.q; if (!d) return; const set = new Set(S.openQ || []); e.target.open ? set.add(d) : set.delete(d); S.openQ = [...set]; }, true);
 addEventListener('hashchange', () => { S.route = location.hash.slice(1) || 'today'; closeSheet(); render(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
