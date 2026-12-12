@@ -175,6 +175,17 @@ at the bottom of the Today screen.
 
 ---
 
+## Update 5: answer missed daily questions
+
+- Missed a day? Under **Past questions** on the Question tab, any question you haven't answered (last 14 days) shows a **Your turn** tag and an answer box.
+  Answering reveals the other person's answer right away and marks yours "answered late". Replies on closed questions stay closed.
+- Daily answers and question replies have no length limit, and the answer box grows as you type.
+
+**Setup:** upload the new **`index.html`** to GitHub. Then in Supabase → **Edge Functions → notify → Code**, paste the new **`notify-function.ts`** → **Deploy**
+(so a late answer notifies as "answered a past question" instead of "today's question"), and check *Verify JWT with legacy secret* is still **off**.
+
+---
+
 ## Changing things
 
 Everything personal is in `CONFIG` at the top of the script in `index.html`:
