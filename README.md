@@ -186,6 +186,21 @@ at the bottom of the Today screen.
 
 ---
 
+## Update 6: several photos per post (carousels)
+
+- Pick up to **10 photos** when posting (remove any from the preview strip before you post).
+- Posts with several photos become a swipeable **carousel** with dots and a "2/4" counter (arrow buttons on computers).
+  Tap a photo to open it full screen and swipe through the rest.
+- Thumbnails on Today show how many photos a post has; the monthly recap collage includes every photo.
+
+**Setup (in this order):**
+1. **Supabase → SQL Editor → New query:** paste **`update-6.sql`** → **Run**. Do this *first*, or multi-photo posts will fail to save.
+2. **GitHub:** upload the new **`index.html`** (and this README).
+3. **Supabase → Edge Functions → notify → Code:** paste the new **`notify-function.ts`** → **Deploy** (notifications then say "· 3 photos"),
+   and check *Verify JWT with legacy secret* is still **off**.
+
+---
+
 ## Changing things
 
 Everything personal is in `CONFIG` at the top of the script in `index.html`:

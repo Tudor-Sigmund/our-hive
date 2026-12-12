@@ -218,6 +218,26 @@ nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2
 .fmt{position:absolute;top:2px;right:0;background:rgba(255,255,255,.22);color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:800;min-height:32px}
 .hero h1{padding-right:64px}
 .clock b small{font-size:15px;margin-left:4px;font-weight:600}
+/* photo carousels */
+.carw{position:relative;background:var(--cs)}
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.car::-webkit-scrollbar{display:none}
+.car>img{flex:0 0 100%;width:100%;min-width:0;scroll-snap-align:center;aspect-ratio:4/5;max-height:560px;object-fit:cover;display:block}
+.carw .cnt{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;pointer-events:none}
+.carw .nv{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.88);color:#14302b;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.carw .nv.l{left:8px}.carw .nv.r{right:8px}
+@media (hover:none){.carw .nv{display:none}}
+.dots{display:flex;gap:5px;justify-content:center;padding:10px 0 0}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--line);transition:background .2s}
+.dots i.on{background:var(--c)}
+.lightbox .carw{background:transparent;width:100%;max-width:900px}
+.lightbox .car>img{aspect-ratio:auto;height:86vh;max-height:none;object-fit:contain}
+.lightbox .cnt{top:12px;left:12px;right:auto}
+.thumb .stack{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:800;padding:1px 6px;border-radius:999px}
+.picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.picks div{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--card2)}
+.picks img{width:100%;height:100%;object-fit:cover;display:block}
+.picks button{position:absolute;top:3px;right:3px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:16px;line-height:1}
 @keyframes up{from{transform:translateY(100%)}}@keyframes fade{from{opacity:0}}
 @keyframes float{0%{transform:translate(0,0) scale(.6);opacity:1}100%{transform:translate(var(--dx),-260px) scale(1.3);opacity:0}}
 @keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
@@ -371,7 +391,7 @@ function seed() {
     posts: [
       {id:uid(), author:G, kind:'breakfast', caption:'Oatmeal with blueberries before my shift 🫐', photo: art('#7dd3a8','#2aa86a','bowl'), created_at: iso(now-30*hr)},
       {id:uid(), author:H, kind:'lunch', caption:'Rösti at the canteen, wish you were here to share', photo: art('#8ab8f0','#2f7de1','plate'), created_at: iso(now-27*hr)},
-      {id:uid(), author:G, kind:'moment', caption:'The lake was so calm this morning', photo: art('#9ad8c4','#2b97a8','lake'), created_at: iso(now-20*hr)},
+      {id:uid(), author:G, kind:'moment', caption:'The lake was so calm this morning', photo: art('#9ad8c4','#2b97a8','lake'), photos: [art('#9ad8c4','#2b97a8','lake'), art('#bfe3f7','#2f7de1','lake'), art('#ffd9a8','#f2b134','lake')], created_at: iso(now-20*hr)},
       {id:uid(), author:H, kind:'note', caption:'Good morning cutie pa! Have the best day ☀️', photo: null, created_at: iso(now-6*hr)},
       {id:uid(), author:H, kind:'breakfast', caption:'Coffee on the train to Oerlikon', photo: art('#a7c7f2','#3d8be6','mug'), created_at: iso(now-3*hr)},
       {id:uid(), author:G, kind:'outfit', caption:'Green sweater day, obviously 💚', photo: art('#a6e3bd','#1f9a5c','shirt'), created_at: iso(now-1*hr)}
@@ -410,7 +430,7 @@ function seed() {
   return db;
 }
 function demoStore() {
-  const KEY = 'our-hive-demo-v4'; let db = null;
+  const KEY = 'our-hive-demo-v5'; let db = null;
   try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
   if (!db || !db.t) db = seed();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} };
@@ -444,7 +464,7 @@ async function supaStore() {
     async signIn(email, password) { ok(await sb.auth.signInWithPassword({ email, password })); },
     async signOut() { await sb.auth.signOut(); },
     async setPassword(password) { ok(await sb.auth.updateUser({ password })); },
-    async loadTable(t) { const rows = ok(await sb.from(t).select('*').order('created_at', { ascending: true }).limit(10000)); if (t === 'posts') await api.sign(rows.map(r => r.photo).filter(Boolean)); return rows; },
+    async loadTable(t) { const rows = ok(await sb.from(t).select('*').order('created_at', { ascending: true }).limit(10000)); if (t === 'posts') await api.sign(rows.flatMap(r => Array.isArray(r.photos) && r.photos.length ? r.photos : r.photo ? [r.photo] : [])); return rows; },
     async loadAll() { const out = {}; await Promise.all(TABLES.map(async t => { out[t] = await api.loadTable(t); })); return out; },
     async insert(t, row) { return ok(await sb.from(t).insert(row).select().single()); },
     async update(t, id, patch) { ok(await sb.from(t).update(patch).eq('id', id)); },
@@ -501,9 +521,22 @@ function heroHtml() {
   const km = kmApart();
   return `<header class="hero">${comb}<div class="inner"><button class="fmt" data-act="h12" aria-label="Switch between 12 and 24 hour clock">${S.h12 ? '12h' : '24h'}</button><h1>${hi}, ${esc(petOf(w))}</h1><div class="clocks">${clock(w)}${clock(pw)}</div>${km != null ? `<p class="apart">${km < 30 ? 'Together right now 💙💚' : km.toLocaleString('en-GB') + ' km apart, but not for long'}</p>` : ''}</div></header>`;
 }
+const MAX_PHOTOS = 10;
+const photosOf = p => Array.isArray(p.photos) && p.photos.length ? p.photos : p.photo ? [p.photo] : [];
+function carHtml(paths, label, lightbox, start) {
+  const urls = paths.map(x => store.photoUrl(x));
+  if (urls.length === 1 && !lightbox) return `<img src="${esc(urls[0])}" alt="${esc(label)}" loading="lazy" data-act="zoom" data-src="${esc(urls[0])}">`;
+  return `<div class="carw"><div class="car" data-car ${start ? `data-start="${start}"` : ''}>${urls.map((u, i) => `<img src="${esc(u)}" alt="${esc(label)} (${i + 1} of ${urls.length})" loading="lazy" ${lightbox ? '' : `data-act="zoomset" data-i="${i}"`}>`).join('')}</div>${urls.length > 1 ? `<span class="cnt">1/${urls.length}</span><button class="nv l" data-act="car-step" data-d="-1" aria-label="Previous photo">‹</button><button class="nv r" data-act="car-step" data-d="1" aria-label="Next photo">›</button>` : ''}</div>${urls.length > 1 && !lightbox ? `<div class="dots">${urls.map((u, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : ''}`;
+}
+function carSync(car) {
+  const i = Math.round(car.scrollLeft / Math.max(1, car.clientWidth)), n = car.children.length, w = car.closest('.carw');
+  const c = w && w.querySelector('.cnt'); if (c) c.textContent = `${i + 1}/${n}`;
+  const d = w && w.nextElementSibling; if (d && d.classList.contains('dots')) [...d.children].forEach((x, k) => x.classList.toggle('on', k === i));
+}
 function thumbHtml(p) {
   const c = whoOf(p.author);
-  return `<button class="thumb ${c}" data-act="open-post" data-id="${esc(p.id)}" aria-label="${esc(KLBL[p.kind] || 'Post')}">${p.photo ? `<img src="${esc(store.photoUrl(p.photo))}" alt="" loading="lazy">` : `<div class="note">${esc(p.caption)}</div>`}</button>`;
+  const ph = photosOf(p);
+  return `<button class="thumb ${c}" data-act="open-post" data-id="${esc(p.id)}" aria-label="${esc(KLBL[p.kind] || 'Post')}">${ph.length ? `<img src="${esc(store.photoUrl(ph[0]))}" alt="" loading="lazy">${ph.length > 1 ? `<span class="stack">${ph.length}</span>` : ''}` : `<div class="note">${esc(p.caption)}</div>`}</button>`;
 }
 function viewToday() {
   const pid = partnerId(), pw = partnerWho(), tk = todayKey();
@@ -621,9 +654,10 @@ async function toggleRx(pid, e) {
 function postHtml(p, full) {
   const c = whoOf(p.author), tz = p.tz || P(c).tz;
   const t = tz === myTz() ? tm(p.created_at, tz) : c === myWho() ? `${tm(p.created_at, tz)} where you were · ${tm(p.created_at, myTz())} here` : `${tm(p.created_at, tz)} ${c === 'her' ? 'her' : 'his'} time · ${tm(p.created_at, myTz())} yours`;
-  return `<article class="post ${c} ${p.photo ? '' : 'text'}" data-post="${esc(p.id)}">${p.photo ? `<img src="${esc(store.photoUrl(p.photo))}" alt="${esc(p.caption)}" loading="lazy" data-act="zoom" data-src="${esc(store.photoUrl(p.photo))}">` : `<p class="cap">${esc(p.caption)}</p>`}
+  const ph = photosOf(p);
+  return `<article class="post ${c} ${ph.length ? '' : 'text'}" data-post="${esc(p.id)}">${ph.length ? carHtml(ph, p.caption || KLBL[p.kind] || 'Photo') : `<p class="cap">${esc(p.caption)}</p>`}
   <div class="meta"><div class="row between"><span class="row" style="gap:8px"><span class="dot"></span><b>${esc(P(c).name)}</b><span class="tag">${esc(KLBL[p.kind] || 'Post')}</span></span>${mine(p) ? `<button class="tiny muted" data-act="del-post" data-id="${esc(p.id)}" style="min-height:32px">Delete</button>` : ''}</div>
-  ${p.photo && p.caption ? `<p class="cap">${esc(p.caption)}</p>` : ''}<div class="tiny muted" style="margin-top:6px">${esc(t)}</div></div>${rxHtml(p)}${cmtsHtml(p, full)}</article>`;
+  ${ph.length && p.caption ? `<p class="cap">${esc(p.caption)}</p>` : ''}<div class="tiny muted" style="margin-top:6px">${esc(t)}</div></div>${rxHtml(p)}${cmtsHtml(p, full)}</article>`;
 }
 function viewFeed() {
   const f = S.feedFilter;
@@ -684,7 +718,7 @@ function viewCal() {
 function viewRecap() {
   const tk = todayKey(); S.recapMonth = S.recapMonth || tk.slice(0, 7); const M = S.recapMonth;
   const inM = r => dk(r.created_at, myTz()).slice(0, 7) === M;
-  const posts = S.t.posts.filter(inM), photos = posts.filter(p => p.photo).sort(byNew);
+  const posts = S.t.posts.filter(inM), photos = posts.slice().sort(byNew).flatMap(p => photosOf(p).map(x => ({ photo: x })));
   const nud = S.t.nudges.filter(inM), calls = S.t.events.filter(e => e.kind === 'call' && e.day.slice(0, 7) === M), dates = S.t.events.filter(e => e.kind === 'date' && e.day.slice(0, 7) === M);
   const qd = [...new Set(S.t.answers.filter(a => a.qday.slice(0, 7) === M).map(a => a.qday))].filter(d => S.t.answers.filter(a => a.qday === d).length >= 2);
   const moodTop = id => { const c = {}; S.t.moods.filter(m => m.author === id && inM(m)).forEach(m => c[m.emoji] = (c[m.emoji] || 0) + 1); return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]).join(' ') || '·'; };
@@ -801,9 +835,9 @@ function render() {
 function sheet(html) { $('#layer').innerHTML = `<div class="scrim" data-act="close-bg"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div></div>`; }
 function closeSheet() { if (S.ed && $('#ned')) { clearTimeout(S.edT); saveNote(S.ed); } S.ed = null; $('#layer').innerHTML = ''; }
 function postSheet() {
-  S.draftFile = null;
+  S.draftFiles = [];
   sheet(`<h2>Share with ${esc(petOf(partnerWho()))}</h2><form data-form="post"><label class="f">What is it?</label><div class="chips" id="kinds">${KINDS.map(([k, l], i) => `<button type="button" class="chip ${i === 0 ? 'on' : ''}" data-act="kind" data-k="${k}">${esc(l)}</button>`).join('')}</div><input type="hidden" name="kind" value="breakfast">
-  <label class="pick" id="pick"><input type="file" accept="image/*" name="photo" data-change="photo">Add a photo (camera or gallery)</label><img id="prev" class="preview" hidden alt="">
+  <label class="pick" id="pick"><input type="file" accept="image/*" multiple name="photo" data-change="photo"><span>Add photos (camera or gallery, up to ${MAX_PHOTOS})</span></label><div class="picks" id="picks"></div>
   <label class="f" for="cap">Caption</label><textarea id="cap" name="caption" placeholder="What's happening?" maxlength="1000"></textarea>
   <button class="btn" style="width:100%;margin-top:14px" id="postbtn">Post it</button></form>`);
 }
@@ -855,6 +889,14 @@ const A = {
   ltab: el => { S.letterTab = el.dataset.k; render(); },
   'go-recap': () => { location.hash = 'recap'; }, 'go-feed': () => { location.hash = 'feed'; },
   zoom: el => { $('#layer').innerHTML = `<div class="lightbox" data-act="ack"><img src="${esc(el.dataset.src)}" alt=""></div>`; },
+  zoomset: el => {
+    const pid = el.closest('[data-post]')?.dataset.post, p = S.t.posts.find(x => x.id === pid); if (!p) return;
+    const i = +el.dataset.i || 0;
+    $('#layer').innerHTML = `<div class="lightbox" data-act="lb-bg">${carHtml(photosOf(p), p.caption || 'Photo', true)}<button class="btn ghost sm" data-act="ack" style="position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px">Close</button></div>`;
+    const car = $('#layer .car'); requestAnimationFrame(() => { car.scrollLeft = i * car.clientWidth; carSync(car); });
+  },
+  'lb-bg': (el, e) => { if (e.target === el) closeSheet(); },
+  'car-step': el => { const car = el.closest('.carw').querySelector('.car'); car.scrollBy({ left: +el.dataset.d * car.clientWidth, behavior: 'smooth' }); },
   'open-post': el => { hidePicker(); sheet(`<div data-postsheet="${esc(el.dataset.id)}">${postSheetHtml(el.dataset.id)}</div>`); },
   react: el => act(() => toggleRx(el.dataset.id, el.dataset.e)),
   'pick-rx': el => { hidePicker(); act(() => toggleRx(el.dataset.id, el.dataset.e)); },
@@ -912,9 +954,15 @@ const A = {
 const F = {
   async post(f, btn) {
     const caption = f.caption.value.trim(), kind = f.kind.value;
-    if (!S.draftFile && !caption) return toast('Add a photo or a message');
+    const files = (S.draftFiles || []).map(x => x.file);
+    if (!files.length && !caption) return toast('Add a photo or a message');
     btn.disabled = true; btn.textContent = 'Posting…';
-    await act(async () => { const photo = S.draftFile ? await store.upload(S.draftFile) : null; await ins('posts', { kind, caption, photo, tz: myTz() }); closeSheet(); }, 'Shared 💙💚');
+    await act(async () => {
+      const photos = [];
+      for (let i = 0; i < files.length; i++) { if (files.length > 1) btn.textContent = `Uploading ${i + 1} of ${files.length}…`; photos.push(await store.upload(files[i])); }
+      const row = { kind, caption, photo: photos[0] || null, tz: myTz() }; if (photos.length > 1) row.photos = photos;
+      await ins('posts', row); closeSheet();
+    }, files.length > 1 ? `Shared ${files.length} photos 💙💚` : 'Shared 💙💚');
     btn.disabled = false; btn.textContent = 'Post it';
   },
   async place(f) {
@@ -943,11 +991,22 @@ const F = {
 };
 document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el && A[el.dataset.act]) { if (el.tagName === 'BUTTON' && el.type !== 'submit') e.preventDefault(); A[el.dataset.act](el, e); } });
 document.addEventListener('submit', e => { const f = e.target.closest('form[data-form]'); if (!f) return; e.preventDefault(); const fn = F[f.dataset.form]; if (fn) fn(f, f.querySelector('button:not([type=button])')); });
+function paintPicks() {
+  const box = $('#picks'); if (!box) return;
+  box.innerHTML = S.draftFiles.map((f, i) => `<div><img src="${esc(f.url)}" alt="Photo ${i + 1}"><button type="button" data-unpick="${i}" aria-label="Remove photo ${i + 1}">×</button></div>`).join('');
+  box.querySelectorAll('[data-unpick]').forEach(b => b.onclick = () => { const [x] = S.draftFiles.splice(+b.dataset.unpick, 1); URL.revokeObjectURL(x.url); paintPicks(); });
+  const n = S.draftFiles.length, lbl = $('#pick span');
+  if (lbl) lbl.textContent = n ? (n >= MAX_PHOTOS ? `${n} photos (that's the max)` : `Add more photos (${n}/${MAX_PHOTOS})`) : `Add photos (camera or gallery, up to ${MAX_PHOTOS})`;
+}
 document.addEventListener('change', e => {
   if (e.target.dataset.change !== 'photo') return;
-  const file = e.target.files[0]; if (!file) return; S.draftFile = file;
-  const pv = $('#prev'); pv.src = URL.createObjectURL(file); pv.hidden = false; $('#pick').childNodes[1].textContent = 'Change photo';
+  const files = [...e.target.files]; if (!files.length) return;
+  const room = MAX_PHOTOS - S.draftFiles.length;
+  if (files.length > room) toast(`Only ${MAX_PHOTOS} photos per post, so I kept the first ${Math.max(0, room)}`);
+  files.slice(0, Math.max(0, room)).forEach(file => S.draftFiles.push({ file, url: URL.createObjectURL(file) }));
+  e.target.value = ''; paintPicks();
 });
+document.addEventListener('scroll', e => { const t = e.target; if (t && t.dataset && t.dataset.car !== undefined) { clearTimeout(t._sy); t._sy = setTimeout(() => carSync(t), 60); } }, true);
 let lp = null, lpFired = false;
 document.addEventListener('pointerdown', e => {
   if ($('#pop').innerHTML && !e.target.closest('#pop')) hidePicker();
@@ -964,7 +1023,7 @@ document.addEventListener('input', e => { if (e.target.matches && e.target.match
    if (e.target.dataset.input === 'noteq') { S.noteQ = e.target.value; const l = $('#notelist'); if (l) l.innerHTML = notesListHtml(); } });
 document.addEventListener('toggle', e => { const d = e.target.dataset && e.target.dataset.q; if (!d) return; const set = new Set(S.openQ || []); e.target.open ? set.add(d) : set.delete(d); S.openQ = [...set]; }, true);
 addEventListener('hashchange', () => { S.route = location.hash.slice(1) || 'today'; closeSheet(); render(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); const car = $('#layer .lightbox .car'); if (car && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) car.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * car.clientWidth, behavior: 'smooth' }); });
 
 /* ---------- login & first-run ---------- */
 let deferredInstall = null;
