@@ -227,9 +227,9 @@ nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2
 .carw .nv{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.88);color:#14302b;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 .carw .nv.l{left:8px}.carw .nv.r{right:8px}
 @media (hover:none){.carw .nv{display:none}}
-.dots{display:flex;gap:5px;justify-content:center;padding:10px 0 0}
-.dots i{width:6px;height:6px;border-radius:50%;background:var(--line);transition:background .2s}
-.dots i.on{background:var(--c)}
+.pdots{display:flex;gap:5px;justify-content:center;padding:10px 0 0}
+.pdots i{width:6px;height:6px;border-radius:50%;background:var(--line);transition:background .2s}
+.pdots i.on{background:var(--c)}
 .lightbox .carw{background:transparent;width:100%;max-width:900px}
 .lightbox .car>img{aspect-ratio:auto;height:86vh;max-height:none;object-fit:contain}
 .lightbox .cnt{top:12px;left:12px;right:auto}
@@ -526,12 +526,12 @@ const photosOf = p => Array.isArray(p.photos) && p.photos.length ? p.photos : p.
 function carHtml(paths, label, lightbox, start) {
   const urls = paths.map(x => store.photoUrl(x));
   if (urls.length === 1 && !lightbox) return `<img src="${esc(urls[0])}" alt="${esc(label)}" loading="lazy" data-act="zoom" data-src="${esc(urls[0])}">`;
-  return `<div class="carw"><div class="car" data-car ${start ? `data-start="${start}"` : ''}>${urls.map((u, i) => `<img src="${esc(u)}" alt="${esc(label)} (${i + 1} of ${urls.length})" loading="lazy" ${lightbox ? '' : `data-act="zoomset" data-i="${i}"`}>`).join('')}</div>${urls.length > 1 ? `<span class="cnt">1/${urls.length}</span><button class="nv l" data-act="car-step" data-d="-1" aria-label="Previous photo">‹</button><button class="nv r" data-act="car-step" data-d="1" aria-label="Next photo">›</button>` : ''}</div>${urls.length > 1 && !lightbox ? `<div class="dots">${urls.map((u, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : ''}`;
+  return `<div class="carw"><div class="car" data-car ${start ? `data-start="${start}"` : ''}>${urls.map((u, i) => `<img src="${esc(u)}" alt="${esc(label)} (${i + 1} of ${urls.length})" loading="lazy" ${lightbox ? '' : `data-act="zoomset" data-i="${i}"`}>`).join('')}</div>${urls.length > 1 ? `<span class="cnt">1/${urls.length}</span><button class="nv l" data-act="car-step" data-d="-1" aria-label="Previous photo">‹</button><button class="nv r" data-act="car-step" data-d="1" aria-label="Next photo">›</button>` : ''}</div>${urls.length > 1 && !lightbox ? `<div class="pdots">${urls.map((u, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : ''}`;
 }
 function carSync(car) {
   const i = Math.round(car.scrollLeft / Math.max(1, car.clientWidth)), n = car.children.length, w = car.closest('.carw');
   const c = w && w.querySelector('.cnt'); if (c) c.textContent = `${i + 1}/${n}`;
-  const d = w && w.nextElementSibling; if (d && d.classList.contains('dots')) [...d.children].forEach((x, k) => x.classList.toggle('on', k === i));
+  const d = w && w.nextElementSibling; if (d && d.classList.contains('pdots')) [...d.children].forEach((x, k) => x.classList.toggle('on', k === i));
 }
 function thumbHtml(p) {
   const c = whoOf(p.author);
